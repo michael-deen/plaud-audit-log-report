@@ -33,7 +33,7 @@ Video: repro-frames/android-share-sheet/repro.mp4
 
 ## [Mobile] [Shared with me] : Location picker omits Shared with me count and peer layout
 
-Not filed (draft ready).
+Already tracked in [TEA-4485](https://linear.app/plaud/issue/TEA-4485). Laura says nonblocking, next sprint.
 
 ### Summary
 
@@ -64,42 +64,13 @@ Both platforms show Shared with me without a count, between My files and Team fi
 
 Video: repro-frames/android-location-final/repro.mp4
 
-## [Mobile] [Shared with me] : Public share row omits Public link label
+## Withdrawn: Public link attribution
 
-Not filed (draft ready).
-
-### Summary
-
-A Personal public share appears in Shared with me with only its date and duration.
-
-### Environment
-
-Mobile, staging https://web-staging.plaud.ai (backend api-test.plaud.ai)
-
-iPhone 17 Pro / iOS 27.3 / 4.9.101 (910) and Android emulator / Android 15 / 4.9.101 (1270)
-
-Workspace: QA Team Workspace (ws_f2BZsB3Tnq)
-
-Personal sharer: qa-pre-us-nht5wyim, user ID fb52f5611f0b4799910c5b7f3b6b9869; Recipient: qaplaud+5, user ID d9a9f35854624b56bcb87d4eb1af134c
-
-### Steps
-
-1. Open a Personal public share link while signed in.
-2. Open Library → Shared with me.
-
-### Expected
-
-The row attribution reads Public link.
-
-### Actual
-
-iOS and Android omit Public link; only date and duration appear.
-
-Video: repro-frames/android-public/repro.mp4
+Blank Shared by is the latest spec. Old label was reversed on December 11; clarified by Hyunsoo on December 27: https://plaud.slack.com/archives/C0CLZF85TFG/p1798432959878349
 
 ## [Mobile] [Shared with me] : Move confirm omits outside-Project access-loss warning
 
-Not filed (draft ready).
+Mobile evidence added to [TEA-4490](https://linear.app/plaud/issue/TEA-4490).
 
 ### Summary
 
