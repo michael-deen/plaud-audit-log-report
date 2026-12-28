@@ -47,7 +47,7 @@ code{overflow-wrap:anywhere;font-size:14px}.scroll{overflow-x:auto}
 <div><dt>Build</dt><dd>iOS 4.9.101 (910); Android 4.9.101 (1270). Exact source commits recorded below.</dd></div>
 <div><dt>Backend</dt><dd>Staging / preprod US · api-test.plaud.ai</dd></div>
 <div><dt>Browser / device</dt><dd>iPhone 17 Pro / iOS 27.3; Android Studio emulator / Android 15 · MobAI</dd></div>
-<div><dt>Accounts</dt><dd>Existing Admin sharer and Member recipient; no accounts created</dd></div>
+<div><dt>Accounts</dt><dd>Existing Admin, Member and Personal sharer; no accounts created</dd></div>
 <div><dt>Workspace</dt><dd>QA Team Workspace · ws_f2BZsB3Tnq</dd></div>
 <div><dt>Run / cases</dt><dd>QA-20261228-1302 · 0 pending</dd></div>
 </dl>
@@ -2547,7 +2547,7 @@ code{overflow-wrap:anywhere;font-size:14px}.scroll{overflow-x:auto}
 <p>iOS source 14ebbc3d3c46be9303d8f3d3e05031d9f8afcad2; Android source 97d99fdc51634f64674b79eef46203ecbc09e846. Fresh QA fixtures verified against staging. Older installed-app crashes are excluded from branch verdicts.</p>
 <h2 id="accounts">Test accounts</h2>
 <p class="mut">Existing accounts, version 4.0 confirmed through native Team/Projects UI. Echo account IDs and unverified user IDs are recorded as unavailable.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Handle</th><th>Version</th><th>Env / region</th><th>Account ID</th><th>User ID</th><th>Member ID</th><th>Workspace ID</th><th>Created or existing</th></tr></thead><tbody><tr><td>Admin / sharer</td><td>qaplaud+1@gmail.com</td><td>4.0</td><td>pre / US</td><td>Unavailable</td><td>c4a76f5eb7f143bcaf92105f334e9883</td><td>mem_g8nrnEshYQ</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr><tr><td>Member / recipient</td><td>qaplaud+5@gmail.com</td><td>4.0</td><td>pre / US</td><td>Unavailable</td><td>Unavailable</td><td>mem_gPTWkULYze</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr></tbody></table></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Handle</th><th>Version</th><th>Env / region</th><th>Account ID</th><th>User ID</th><th>Member ID</th><th>Workspace ID</th><th>Created or existing</th></tr></thead><tbody><tr><td>Admin / sharer</td><td>qaplaud+1@gmail.com</td><td>4.0</td><td>pre / US</td><td>Unavailable</td><td>c4a76f5eb7f143bcaf92105f334e9883</td><td>mem_g8nrnEshYQ</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr><tr><td>Member / recipient</td><td>qaplaud+5@gmail.com</td><td>4.0</td><td>pre / US</td><td>Unavailable</td><td>d9a9f35854624b56bcb87d4eb1af134c</td><td>mem_gPTWkULYze</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr><tr><td>Personal / sharer</td><td>qa-pre-us-nht5wyim@guerrillamailblock.com</td><td>4.0 native UI</td><td>pre / US</td><td>21420</td><td>fb52f5611f0b4799910c5b7f3b6b9869</td><td>mem_ipFJRlGh6F</td><td>ws_ipFJRlGh6E</td><td>Existing</td></tr></tbody></table></div>
 <h2 id="cleanup">Cleanup</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>What was done</th><th>Checked by</th></tr></thead><tbody><tr><td>This run’s QA fixtures</td><td>Completed for initial and four follow-up recordings; empty wrappers retained</td><td>Staging owner API / UI</td></tr></tbody></table></div>
 <p>Initial full/summary/own and four QA-20261228-1358 recordings moved recoverably to Trash. Follow-up private recipients removed and public link deleted before trash. Empty import wrappers were retained. Earlier retained fixtures, other sessions and workspace policy unchanged. No accounts created.</p>
