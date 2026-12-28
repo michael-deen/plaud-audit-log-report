@@ -1,0 +1,15 @@
+id,platform,verdict,reason
+L1,android,PASS,"Two full shared recordings loaded transcripts on current branch; observed after more than 10 seconds, no version error or Original text switcher."
+L1,ios,PASS,"Two full shared recordings loaded transcripts on current branch; observed after more than 10 seconds, no version error or Original text switcher."
+L2,android,FAIL,Anyone in workspace row absent in both empty and four-invitee Share sheets. Same-workspace web control and Figma contain it. Extra Share link button does not reproduce in either state.
+L2,ios,FAIL,Anyone in workspace row absent in both empty and four-invitee Share sheets. Same-workspace web control and Figma contain it. Extra Share link button does not reproduce in either state.
+L3,android,FAIL,"Shared with me lacks a recording count; positioned between My files and Team files group, unlike Figma A-S2 peer order and counts."
+L3,ios,FAIL,"Shared with me has no count and appears before Team files group; Figma A-S2 has peer My files, Team files, Shared with me rows and counts."
+L4,android,PASS,Summary-containing QA full recording shows Shared by qaplaud+1 beside date; Figma A-R7 comparison verified.
+L4,ios,PASS,Summary-containing shared full recording shows Shared by qaplaud+1 beside date; fresh visual comparison to A-R7 completed.
+L5,android,PASS,Visual review of shared-list screenshot after refresh shows no Ask bar. Accessibility tree included covered background Ask controls; initial FAIL corrected.
+L5,ios,PASS,"Visual checks of list before/after invitation, summary-only, full summary and public recording show no Ask bar. Background accessibility controls excluded."
+L6,android,PASS,Audio-only shared recording displays More options; tapping it opens Find.
+L6,ios,PASS,Audio-only recording has More options and opens a Find menu.
+L7,android,PASS,Restored correct Team-member invitation while list open; downward refresh brought full recording back without leaving list.
+L7,ios,FAIL,QA invitation restored with correct Team member ID while list stays open. Downward refresh does not fetch it; leaving and reopening list shows it.
