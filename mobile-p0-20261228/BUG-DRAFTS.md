@@ -134,7 +134,7 @@ Video: repro-frames/android-move-warning/repro.mp4
 
 ## [iOS] [Shared with me] : Pull refresh does not fetch restored invitation
 
-Not filed (draft ready).
+Not filed — provisional; retest with request logs required.
 
 ### Summary
 

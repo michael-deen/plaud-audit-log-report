@@ -12,4 +12,4 @@ L5,ios,PASS,"Visual checks of list before/after invitation, summary-only, full s
 L6,android,PASS,Audio-only shared recording displays More options; tapping it opens Find.
 L6,ios,PASS,Audio-only recording has More options and opens a Find menu.
 L7,android,PASS,Restored correct Team-member invitation while list open; downward refresh brought full recording back without leaving list.
-L7,ios,FAIL,QA invitation restored with correct Team member ID while list stays open. Downward refresh does not fetch it; leaving and reopening list shows it.
+L7,ios,NEEDS-INFO,Saved states show recording absent after swipe and present after re-entry. No spinner/request trace proves the swipe invoked pullToRefresh; current branch wires refreshable to a fresh load. Retest with request logs before confirming a defect.
