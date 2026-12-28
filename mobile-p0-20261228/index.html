@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared with Me — Mobile P0 Staging Regression</title>
+<style>/* VOICE: clinical QA memo, conclusion first
+   IDEA: a test log sheet
+   PICTURE: the verdict tally row
+   COLOUR and TYPE: black on white; red for FAIL, amber for BLOCKED, purple for NEEDS-INFO; IBM Plex Sans
+   LAYOUT: single column, tables stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b5f66,#a4a8ae);--ln:light-dark(#e3e4e6,#2c2e31);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1d1b);--amb:light-dark(#8a5a00,#ffcc80);--ambbg:light-dark(#fff4e0,#3a2a10);--grn:light-dark(#1e6b34,#8ad6a0);--grnbg:light-dark(#e8f5ec,#16301f);--gr:light-dark(#f4f5f6,#1c1e20);--pur:light-dark(#5b3fb5,#c3b2ff);--purbg:light-dark(#ece6fb,#2a2342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1150px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;margin:34px 0 10px}h3{font-size:17px;margin:20px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:75ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:22px 0 0}.meta div{background:var(--bg);padding:10px 14px;min-width:0}.meta dt{font:500 11px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.meta dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.count{display:flex;align-items:baseline;gap:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 14px}.count b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 11px/1 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.05em;padding:5px 8px;border-radius:999px;white-space:nowrap}.pill.p{background:var(--grnbg);color:var(--grn)}.pill.f{background:var(--redbg);color:var(--red)}.pill.b{background:var(--ambbg);color:var(--amb)}.pill.i{background:var(--purbg);color:var(--pur)}.pill.n{background:var(--gr);color:var(--mut)}
+.eyebrow{margin:0 0 6px;color:var(--mut);font:600 13px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.lead{border-left:4px solid var(--ink);padding:12px 18px;margin:18px 0;background:var(--gr)}.lead ul{margin:8px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--ln);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600}td:first-child{white-space:nowrap}
+.v{font-size:12px;font-weight:600;padding:2px 6px;white-space:nowrap}.v.f{background:var(--redbg);color:var(--red)}.v.i{background:var(--purbg);color:var(--pur)}.v.p{background:var(--grnbg);color:var(--grn)}.v.b{background:var(--ambbg);color:var(--amb)}.v.n{background:var(--gr);color:var(--mut)}
+.tk{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--red)}.tk.none{color:var(--mut)}a.tki{color:inherit}
+code{overflow-wrap:anywhere;font-size:14px}.scroll{overflow-x:auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.draft{border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:14px 0}
+.draft h3{margin:0 0 4px}.draft h4{font-size:15px;margin:14px 0 4px}
+.draft ol,.draft ul{margin:4px 0;padding-left:22px}.draft p{margin:4px 0}
+</style>
+</head>
+<body>
+<!-- Approved run/smoke/regression layout. Populate fresh data; escape text placeholders.
+     *_html slots contain generated report markup. Never publish unresolved placeholders.
+     Personal overrides belong in a requester-owned copy, not in this shared template. -->
+<main class="band">
+<p class="eyebrow">Regression · TEA-4154 · December 28, 2026</p>
+<h1>Shared with Me — Mobile P0 Staging Regression</h1>
+<p class="lede">P0 only, no edge cases. Branch chore/abdullah/qa-shared-with-me-main. 19 cases / 37 applicable platform checks.</p>
+<dl class="meta">
+<div><dt>Build</dt><dd>iOS 4.9.101 (910); Android 4.9.101 (1270). Exact source commits recorded below.</dd></div>
+<div><dt>Backend</dt><dd>Staging / preprod US · api-test.plaud.ai</dd></div>
+<div><dt>Browser / device</dt><dd>iPhone 17 Pro / iOS 27.3; Android Studio emulator / Android 15 · MobAI</dd></div>
+<div><dt>Accounts</dt><dd>Existing Admin sharer and Member recipient; no accounts created</dd></div>
+<div><dt>Workspace</dt><dd>QA Team Workspace · ws_f2BZsB3Tnq</dd></div>
+<div><dt>Run / cases</dt><dd>QA-20261228-1302 · 0 pending</dd></div>
+</dl>
+<div class="counts" aria-label="Verdict counts">
+<div class="count"><b>14</b><span class="pill p">PASS</span></div>
+<div class="count"><b>0</b><span class="pill f">FAIL</span></div>
+<div class="count"><b>21</b><span class="pill b">BLOCKED</span></div>
+<div class="count"><b>2</b><span class="pill i">NEEDS-INFO</span></div>
+</div>
+<nav class="toc">
+<a href="#time">How long it took</a><a href="#bugs">Bugs</a><a href="#blocked">Coverage gaps</a>
+<a href="#cases">All cases</a><a href="#accounts">Test accounts</a><a href="#cleanup">Cleanup</a><a href="#sources">Sources</a>
+</nav>
+<div class="lead"><b>BLOCKED — scoped coverage is incomplete</b><p>37 of 37 platform slots assessed. Blocked cases do not provide release clearance.</p></div>
+<p class="mut">GPT-6 (exact model ID not recorded) · Codex CLI 0.180.0 · MobAI 4.4.1. Playwright/Chrome used only for staging fixture preparation and owner actions.</p>
+<h2 id="time">How long it took</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Platform / cases</th><th>Start</th><th>End</th><th>Duration</th><th>Model</th></tr></thead><tbody><tr><td>Preparation</td><td>Both builds / staging fixtures</td><td>2026-12-28T19:07:27.054102+00:00</td><td>2026-12-28T21:04:16.290641+00:00</td><td>See build notes</td><td>GPT-6</td></tr><tr><td>Native regression</td><td>iOS + Android · 37 scoped slots</td><td>2026-12-28T21:04:16.290641+00:00</td><td>2026-12-28T21:40:48+00:00</td><td>0:36:31</td><td>GPT-6</td></tr></tbody></table></div>
+<p class="mut">UTC timestamps. Android: missing generated strings initially blocked resource linking; 2 GB Kotlin heap failed after 59m23s with GC overhead limit exceeded; recovery at 6 GB succeeded in 31m18s. iOS required SDK/localization/Pods setup; CocoaPods deployment mode found 1.17.0 versus lockfile 1.16.2; earlier build interrupted. Builds ran concurrently, so durations are not additive elapsed run time.</p>
+<h2 id="bugs">Bugs</h2>
+<p>No confirmed product failures recorded.</p>
+<h2 id="blocked">Blocked and not run</h2>
+<ul><li>android SA-026: No prepared own fixture shared with the required Project member and three outside recipients. Move-confirm case cannot be completed with current fixture set.</li><li>android SA-010: Recipient workspace picker contains QA Team Workspace and 3.0 QA Workspace; required second 4.0 Team workspace is unavailable.</li><li>android SA-011: Required validated Personal sharer and second 4.0 Team workspace are unavailable; no accounts created.</li><li>ios SA-001: Team Library heading, drawer removal, flat list and Back-to-Library verified; Personal workspace not available in recipient picker, so step 6 cannot run.</li><li>ios SA-026: No prepared own fixture shared with the required Project member and three outside recipients. Move-confirm case cannot be completed with current fixture set.</li><li>ios SA-010: Recipient workspace picker contains QA Team Workspace and 3.0 QA Workspace; required second 4.0 Team workspace is unavailable.</li><li>ios SA-011: Required validated Personal sharer and second 4.0 Team workspace are unavailable; no accounts created.</li><li>android SA-001: Team Library heading after Team files, flat list and Back button verified; Personal workspace not available in recipient picker, so full case blocked.</li><li>android SA-059: Share sheet, sole Owner, Copy link, Copied to clipboard confirmation and OS clipboard staging share URL verified. No usable notes editor on emulator; Calendar requires Google sign-in, so exact paste-into-note step not completed.</li><li>android SA-019: Own/shared pricing results verified on iOS, but required transcript-only zebrafinch fixture and second 4.0 Team workspace unavailable.</li><li>ios SA-005: Required Personal public-link and outside-account staging fixtures could not be validated. Invite rows observed; public-link half not executed.</li><li>ios SA-044: The local iOS simulator does not have a mail client. The case requires opening the actual share email and tapping its button on the phone. Generic HTTPS/native routing does not complete the email-client steps.</li><li>ios SA-013: The local iOS simulator does not have a mail client. The case requires opening the actual share email and tapping its button on the phone. Generic HTTPS/native routing does not complete the email-client steps.</li><li>ios SA-025: Second recipient and per-invitee permissions on the same recording were not validated in staging; separate full and summary fixtures do not complete this case.</li><li>ios SA-059: Share sheet and Copy link with sole Owner verified; Copied to clipboard confirmation captured. Final paste received an unrelated concurrent-session report URL after native app restart, so clipboard isolation/pasted share link could not be verified. Notes unavailable; Reminders onboarding exited.</li><li>android SA-053: No provisioned delivered share link in another app (recipient Gmail inbox or Messages conversation) to tap. A generic OS open_link control does not complete this source-app link test.</li><li>android SA-005: Required Personal public-link and outside-account staging fixtures could not be validated. Invite rows observed; public-link half not executed.</li><li>android SA-044: Gmail is installed but no authenticated recipient inbox or delivered share email is provisioned on this emulator. Actual email-button and cold-start steps cannot be executed. SA-044 also lacks second 4.0 Team.</li><li>android SA-013: Gmail is installed but no authenticated recipient inbox or delivered share email is provisioned on this emulator. Actual email-button and cold-start steps cannot be executed. SA-044 also lacks second 4.0 Team.</li><li>ios SA-019: Own/shared pricing results verified on iOS, but required transcript-only zebrafinch fixture and second 4.0 Team workspace unavailable.</li><li>android SA-025: Second recipient and per-invitee permissions on the same recording were not validated in staging; separate full and summary fixtures do not complete this case.</li></ul><p>0 pending platform slots.</p>
+<h2 id="cases">All cases</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Check</th><th>Verdict</th><th>What was seen</th></tr></thead><tbody><tr><td>SA-001 · ios</td><td>[Nav] Shared with me is a section heading in the Library hub right after Team files in a Team workspace, not a drawer item</td><td><span class="v b">BLOCKED</span></td><td>Team Library heading, drawer removal, flat list and Back-to-Library verified; Personal workspace not available in recipient picker, so step 6 cannot run.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details><details><summary>ios-drawer</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [5] NavigationBar #Library (329,62 402x54)
+  [6] Button &quot;Open side navigation&quot; (349,66 36x36)
+   [8] ScrollView [scrollable] (329,0 402x874)
+    [14] Button &quot;icon_chevron_right, Imports, Sep 21 at 3:56 PM - 0 items&quot; (329,116 402x45)
+     [15] Image &quot;icon_folder_folder&quot; (369,131 40x10)
+     [16] Button &quot;icon_chevron_right&quot; (353,116 16x13)
+     [17] Image &quot;ic_folder_import&quot; (386,116 11x15)
+    [19] Button &quot;icon_chevron_right, Welcome to Plaud, Oct 30 at 1:49 PM - 1 items&quot; (329,164 402x73)
+     [20] Image &quot;icon_folder_folder&quot; (369,177 40x14)
+     [21] Button &quot;icon_chevron_right&quot; (353,189 16x16)
+     [22] Image &quot;ic_hand&quot; (381,191 16x16)
+    [24] Button &quot;icon_chevron_right, QA-20261228-1119-WD-SW-OWN-pricing, 11:52 AM - 1 items&quot; (329,237 402x75)
+     [25] Image &quot;icon_folder_folder&quot; (369,253 40x40)
+     [26] Button &quot;icon_chevron_right&quot; (353,265 16x16)
+    [28] Button &quot;icon_chevron_right, QA-20261222-1326-WD-FIN-V2-FOLLOW, Dec 22 at 1:39 PM - 1 items&quot; (329,312 402x75)
+     [29] Image &quot;icon_folder_folder&quot; (369,328 40x40)
+     [30] Button &quot;icon_chevron_right&quot; (353,340 16x16)
+    [32] Button &quot;icon_chevron_right, QA-20261222-1326-WD-FIN-NEXT, Dec 22 at 1:34 PM - 1 items&quot; (329,388 402x75)
+     [33] Image &quot;icon_folder_folder&quot; (369,404 40x40)
+     [34] Button &quot;icon_chevron_right&quot; (353,416 16x16)
+    [36] Button &quot;icon_chevron_right, QA-20261222-1326-WD-FIN-ONE, Dec 22 at 1:32 PM - 1 items&quot; (329,464 402x75)
+     [37] Image &quot;icon_folder_folder&quot; (369,480 40x40)
+     [38] Button &quot;icon_chevron_right&quot; (353,492 16x16)
+    [39] StaticText &quot;Team files&quot; (353,569 97x24)
+    [41] Button &quot;icon_chevron_right, General, View only - 25 items&quot; (329,615 402x75)
+     [42] Image &quot;icon_folder_folder&quot; (369,631 40x14)
+     [43] Button &quot;icon_chevron_right&quot; (353,643 16x16)
+     [44] Image &quot;folder_meeting&quot; (381,645 16x16)
+    [45] StaticText &quot;Shared with me&quot; (353,713 148x24)
+   [48] Button &quot;Ask me anything about your recordings&quot; (369,768 160x64)
+ [49] Toolbar &quot;Toolbar&quot; #Toolbar (329,0 402x874)
+ [52] Button &quot;QA Team Workspace&quot; (24,62 207x44)
+  [53] Image &quot;tem_com_real_estate_24&quot; (31,69 30x30)
+ [55] Button &quot;Search&quot; (261,62 44x44)
+  [56] Image &quot;search&quot; (261,62 44x44)
+ [57] ScrollView [scrollable] (0,106 329x768)
+  [59] Button &quot;Home&quot; (0,122 329x52)
+   [60] Image &quot;folder_home&quot; (24,134 28x28)
+  [62] Button &quot;Library&quot; [selected] (0,180 329x52)
+   [63] Image &quot;folder&quot; (24,192 28x28)
+  [65] Button &quot;Ask Plaud&quot; (0,238 329x52)
+   [66] Image &quot;member_ask&quot; (24,250 28x28)
+  [68] Button &quot;Tools&quot; (0,296 329x52)
+   [69] Image &quot;toolbox&quot; (24,308 28x28)
+  [71] Button &quot;Settings&quot; #sideNav.settings (0,376 329x52)
+   [72] Image &quot;sidenav_setting&quot; (24,388 28x28)
+  [74] Button &quot;Help center&quot; (0,434 329x52)
+   [75] Image &quot;help&quot; (24,446 28x28)
+  [77] Button &quot;Developer&quot; (0,492 329x52)
+   [78] Image &quot;preference&quot; (24,504 28x28)
+ [80] Button &quot;Ask me anything about your recordings&quot; (369,768 272x64)
+ [87] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details><details><summary>lastios</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] NavigationBar #Shared with me (0,62 402x54)
+  [4] Button &quot;Back&quot; (20,66 36x36)
+  [5] StaticText &quot;Shared with me&quot; (139,73 123x20)
+  [6] Button &quot;Search&quot; (290,66 36x36)
+  [7] Button &quot;More options&quot; (346,66 36x36)
+   [8] SegmentedControl (24,128 354x31)
+    [9] Button &quot;All&quot; [selected] (24,128 118x32)
+    [10] Button &quot;This workspace&quot; (142,128 118x32)
+    [11] Button &quot;External&quot; (260,128 82x32)
+   [12] ScrollView [scrollable] (0,171 402x703)
+    [15] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot; (68,187 296x19)
+    [16] Image &quot;file_recording&quot; (32,195 24x24)
+    [17] StaticText &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot; (68,210 195x17)
+    [18] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot; (68,267 290x19)
+    [19] Image &quot;file_recording&quot; (32,275 24x24)
+    [20] StaticText &quot;qaplaud+1 · 11:25 AM - 3m 41s&quot; (68,291 196x17)
+    [21] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot; (68,348 297x19)
+    [22] Image &quot;file_recording&quot; (32,356 24x24)
+    [23] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot; (68,372 256x17)
+    [24] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot; (68,429 298x19)
+    [25] Image &quot;file_recording&quot; (32,437 24x24)
+    [26] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot; (68,452 256x17)
+    [27] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot; (68,509 293x19)
+    [28] Image &quot;file_recording&quot; (32,517 24x24)
+    [29] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot; (68,533 257x17)
+    [30] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;] (369,171 30x641)
+     [31] Other (396,439 3x370)
+   [32] Button &quot;Ask me anything about your recordings&quot; (40,768 160x64)
+   [33] Button &quot;Ask Plaud&quot; (208,768 124x64)
+ [34] Toolbar &quot;Toolbar&quot; #Toolbar (0,0 402x874)
+ [37] Button &quot;QA Team Workspace&quot; (29,116 199x3)
+ [38] Button &quot;Search&quot; (257,116 42x3)
+ [39] Button &quot;Ask me anything about your recordings&quot; (40,768 272x64)
+ [40] Button &quot;Ask Plaud&quot; (332,768 36x64)
+ [44] StaticText &quot;28&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-001 · android</td><td>[Nav] Shared with me is a section heading in the Library hub right after Team files in a Team workspace, not a drawer item</td><td><span class="v b">BLOCKED</span></td><td>Team Library heading after Team files, flat list and Back button verified; Personal workspace not available in recipient picker, so full case blocked.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details><details><summary>android-hub</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[19] View &quot;Open menu&quot;
+[21] TextView &quot;Library&quot;
+[23] View &quot;Search&quot;
+[24] Button
+[26] View &quot;More options&quot;
+[27] Button
+[33] TextView &quot;Sep 21 at 3:56 PM - 0 items&quot; [possibly occluded - verify visible before interaction]
+[38] View &quot;Expand&quot;
+[39] TextView &quot;Welcome to Plaud&quot;
+[40] TextView &quot;Oct 30 at 1:49 PM - 1 items&quot;
+[45] View &quot;Expand&quot; [possibly occluded - verify visible before interaction]
+[46] TextView &quot;QA-20261228-1119-WD-SW-OWN-pricing&quot; [possibly occluded - verify visible before interaction]
+[47] TextView &quot;11:52 AM - 1 items&quot; [possibly occluded - verify visible before interaction]
+[52] View &quot;Expand&quot; [possibly occluded - verify visible before interaction]
+[53] TextView &quot;QA-20261222-1326-WD-FIN-V2-FOLLOW&quot; [possibly occluded - verify visible before interaction]
+[54] TextView &quot;Dec 22 at 1:39 PM - 1 items&quot; [possibly occluded - verify visible before interaction]
+[59] View &quot;Expand&quot; [possibly occluded - verify visible before interaction]
+[60] TextView &quot;QA-20261222-1326-WD-FIN-NEXT&quot; [possibly occluded - verify visible before interaction]
+[61] TextView &quot;Dec 22 at 1:34 PM - 1 items&quot; [possibly occluded - verify visible before interaction]
+[66] View &quot;Expand&quot; [possibly occluded - verify visible before interaction]
+[67] TextView &quot;QA-20261222-1326-WD-FIN-ONE&quot; [possibly occluded - verify visible before interaction]
+[68] TextView &quot;Dec 22 at 1:32 PM - 1 items&quot; [possibly occluded - verify visible before interaction]
+[70] TextView &quot;Team files&quot; [possibly occluded - verify visible before interaction]
+[73] View &quot;New project&quot; [possibly occluded - verify visible before interaction]
+[74] Button [possibly occluded - verify visible before interaction]
+[78] TextView &quot;General&quot; [possibly occluded - verify visible before interaction]
+[80] TextView &quot;Shared with me&quot; [possibly occluded - verify visible before interaction]
+[84] TextView &quot;Ask me anything about your recordings&quot;
+[86] View &quot;Ask Plaud&quot;
+[88] Button
+</pre></details><details><summary>android-after-hubtap</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[47] TextView &quot;qaplaud+1 · 1:24 PM - 3m 41s&quot;
+[49] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[50] TextView &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[55] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[56] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[58] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[59] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details></td></tr><tr><td>SA-005 · ios</td><td>[List] Rows show who shared and the date; a public link share shows &quot;Public link&quot; and its recording shows no sharer</td><td><span class="v b">BLOCKED</span></td><td>Required Personal public-link and outside-account staging fixtures could not be validated. Invite rows observed; public-link half not executed.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-005 · android</td><td>[List] Rows show who shared and the date; a public link share shows &quot;Public link&quot; and its recording shows no sharer</td><td><span class="v b">BLOCKED</span></td><td>Required Personal public-link and outside-account staging fixtures could not be validated. Invite rows observed; public-link half not executed.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-009 · ios</td><td>[List] Long-press and swipe do nothing on a shared row; it can&#x27;t be moved, renamed or removed</td><td><span class="v i">NEEDS-INFO</span></td><td>No mutation menu/action sheet was exposed; More contains only Find. Long-press opened the recording; Android horizontal swipes also opened it. Case title says do nothing, while expected bullets prohibit menus/actions without defining navigation; confirm whether opening is allowed. Row remains after Back.<details><summary>ios-longpress</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[5] Other
+[7] Button &quot;More options&quot; #fileDetail.more
+[8] WebView [scrollable]
+[12] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[13] Other
+[14] Other &quot;Horizontal scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[15] Other
+[16] Toolbar &quot;Toolbar&quot; #Toolbar
+[22] StaticText &quot;12&quot;
+</pre></details><details><summary>ios-more</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [4] CollectionView [scrollable] (125,62 250x874)
+  [5] Cell (125,72 250x42)
+   [6] Button &quot;Find&quot; (125,92 250x22)
+    [7] Image #find_and_replace (153,92 24x13)
+  [8] Other &quot;Horizontal scroll bar, 1 page&quot; [value=&quot;0%&quot;] (125,62 215x30)
+   [9] Other (128,89 209x3)
+  [10] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;] (342,91 30x4)
+ [18] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details><details><summary>ios-swipe-left</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #Shared with me
+[4] Button &quot;Back&quot;
+[5] StaticText &quot;Shared with me&quot;
+[6] Button &quot;Search&quot;
+[7] Button &quot;More options&quot;
+[8] SegmentedControl
+[9] Button &quot;All&quot; [selected]
+[10] Button &quot;This workspace&quot;
+[11] Button &quot;External&quot;
+[12] ScrollView [scrollable]
+[15] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[16] Image &quot;file_recording&quot;
+[17] StaticText &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[18] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[19] Image &quot;file_recording&quot;
+[20] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[21] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[22] Image &quot;file_recording&quot;
+[23] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[24] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[25] Image &quot;file_recording&quot;
+[26] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+[27] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[28] Other
+[29] Button &quot;Ask me anything about your recordings&quot;
+[30] Button &quot;Ask Plaud&quot;
+[31] Toolbar &quot;Toolbar&quot; #Toolbar
+[34] Button &quot;QA Team Workspace&quot;
+[35] Button &quot;Search&quot;
+[36] Button &quot;Ask me anything about your recordings&quot;
+[38] Button &quot;Ask Plaud&quot;
+[39] Image &quot;tem_com_task_assignment&quot;
+[45] StaticText &quot;58&quot;
+</pre></details></td></tr><tr><td>SA-009 · android</td><td>[List] Long-press and swipe do nothing on a shared row; it can&#x27;t be moved, renamed or removed</td><td><span class="v i">NEEDS-INFO</span></td><td>No mutation menu/action sheet was exposed; More contains only Find. Long-press opened the recording; Android horizontal swipes also opened it. Case title says do nothing, while expected bullets prohibit menus/actions without defining navigation; confirm whether opening is allowed. Row remains after Back.<details><summary>android-longpress</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[10] compose.ui.viewinterop.ViewFactoryHolder
+[11] WebView
+[20] View &quot;Back&quot;
+[21] Button
+[24] View &quot;More options&quot;
+[25] Button
+</pre></details><details><summary>android-more</summary><pre style="white-space:pre-wrap">[0] ViewGroup #content
+[4] ScrollView
+[6] TextView &quot;Find&quot;
+</pre></details><details><summary>android-swipe-left</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[10] compose.ui.viewinterop.ViewFactoryHolder
+[11] WebView
+[20] View &quot;Back&quot;
+[21] Button
+[24] View &quot;More options&quot;
+[25] Button
+</pre></details><details><summary>android-swipe-right</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[10] compose.ui.viewinterop.ViewFactoryHolder
+[11] WebView
+[16] View &quot;Back&quot;
+[17] Button
+[20] View &quot;More options&quot;
+[21] Button
+</pre></details><details><summary>android-before-remove</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[47] TextView &quot;qaplaud+1 · 1:24 PM - 3m 41s&quot;
+[49] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[50] TextView &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[55] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[56] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[58] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[59] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details></td></tr><tr><td>SA-010 · ios</td><td>[Placement] A Team A share shows only in Team A after switching workspace on the app</td><td><span class="v b">BLOCKED</span></td><td>Recipient workspace picker contains QA Team Workspace and 3.0 QA Workspace; required second 4.0 Team workspace is unavailable.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-010 · android</td><td>[Placement] A Team A share shows only in Team A after switching workspace on the app</td><td><span class="v b">BLOCKED</span></td><td>Recipient workspace picker contains QA Team Workspace and 3.0 QA Workspace; required second 4.0 Team workspace is unavailable.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-011 · ios</td><td>[Placement] A share from a Personal account shows under Outside in Team A and Team B</td><td><span class="v b">BLOCKED</span></td><td>Required validated Personal sharer and second 4.0 Team workspace are unavailable; no accounts created.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-011 · android</td><td>[Placement] A share from a Personal account shows under Outside in Team A and Team B</td><td><span class="v b">BLOCKED</span></td><td>Required validated Personal sharer and second 4.0 Team workspace are unavailable; no accounts created.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-013 · ios</td><td>[Recording] For a Team user, the share email link on the phone opens the recording in the app</td><td><span class="v b">BLOCKED</span></td><td>The local iOS simulator does not have a mail client. The case requires opening the actual share email and tapping its button on the phone. Generic HTTPS/native routing does not complete the email-client steps.</td></tr><tr><td>SA-013 · android</td><td>[Recording] For a Team user, the share email link on the phone opens the recording in the app</td><td><span class="v b">BLOCKED</span></td><td>Gmail is installed but no authenticated recipient inbox or delivered share email is provisioned on this emulator. Actual email-button and cold-start steps cannot be executed. SA-044 also lacks second 4.0 Team.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-014 · ios</td><td>[Recording] With everything shared, the app opens the recording on the owner&#x27;s file screen, with Shared by in place of Folder and only Find in the header</td><td><span class="v p">PASS</span></td><td>Native shared recording shows Shared by qaplaud+1, no Share, only Find in More. Audio downloaded and played with Pause and elapsed 00:00:03; read-only transcript loaded.<details><summary>ios-full</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[5] Other
+[7] Button &quot;More options&quot; #fileDetail.more
+[8] WebView [scrollable]
+[12] Other &quot;Plaud Detail Editor&quot; [focused]
+[13] TextField [content=&quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;, focused, editable]
+[14] StaticText &quot;Today at 11:23\u202fAM&quot; [focused]
+[15] StaticText &quot;Shared by qaplaud+1&quot; [focused]
+[16] Button &quot;2 Sp eakers&quot; [focused]
+[17] Button &quot;Audio &amp; transcript 3m 41s&quot; [focused]
+[18] Other &quot;QA WD-F SUMMARY&quot; [value=&quot;2&quot;, focused]
+[19] StaticText &quot;QA WD-F SUMMARY&quot; [focused]
+[21] Other &quot;The workspace default template is ready for regression testing in the test environment.&quot; [focused]
+[22] Other &quot;•&quot; [focused]
+[24] StaticText &quot;The workspace default template is ready for regression testing in the test environment.&quot; [value=&quot;• The workspace default template is ready for regression testing in the test environment.&quot;, focused]
+[25] Other &quot;The team will run web checks before mobile checks and file new bugs under the parent epic.&quot; [focused]
+[26] Other &quot;•&quot; [focused]
+[28] StaticText &quot;The team will run web checks before mobile checks and file new bugs under the parent epic.&quot; [value=&quot;• The team will run web checks before mobile checks and file new bugs under the parent epic.&quot;, focused]
+[29] Other &quot;The next release is planned for the week of January 4, 2027; the owner will confirm its date on January 1. Michael will share the report, and the team will review open questions.&quot; [focused]
+[30] Other &quot;•&quot; [focused]
+[32] StaticText &quot;The next release is planned for the week of January 4, 2027; the owner will confirm its date on January 1. Michael will share the report, and the team will review open questions.&quot; [value=&quot;• The next release is planned for the week of January 4, 2027; the owner will confirm its date on January 1. Michael will share the report, and the team will review open questions.&quot;, focused]
+[34] StaticText &quot;QA-F-END&quot; [focused]
+[36] Other &quot;Vertical scroll bar, 2 pages&quot; [value=&quot;0%&quot;]
+[37] Other
+[38] Other &quot;Horizontal scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[39] Other
+[40] Toolbar &quot;Toolbar&quot; #Toolbar
+[43] Button &quot;QA Team Workspace&quot;
+[44] Button &quot;Search&quot;
+[45] Button &quot;Ask me anything about your recordings&quot;
+[47] Button &quot;Ask Plaud&quot;
+[48] Image &quot;tem_com_task_assignment&quot;
+[52] StaticText &quot;48&quot;
+</pre></details><details><summary>ios-more</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [4] CollectionView [scrollable] (125,62 250x874)
+  [5] Cell (125,72 250x42)
+   [6] Button &quot;Find&quot; (125,92 250x22)
+    [7] Image #find_and_replace (153,92 24x13)
+  [8] Other &quot;Horizontal scroll bar, 1 page&quot; [value=&quot;0%&quot;] (125,62 215x30)
+   [9] Other (128,89 209x3)
+  [10] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;] (342,91 30x4)
+ [18] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details><details><summary>ios-playing</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Back&quot;
+[5] Button &quot;More options&quot;
+[6] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[7] StaticText &quot;Today at 11:23\u202fAM&quot;
+[8] StaticText &quot;Shared by qaplaud+1&quot;
+[9] StaticText &quot;2 Speakers&quot;
+[11] ScrollView [scrollable]
+[14] Other
+[15] Other
+[16] StaticText &quot;00:00:01&quot;
+[17] Button &quot;Speaker 2&quot; [disabled]
+[18] Other
+[19] StaticText &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+[20] StaticText &quot;00:00:31&quot;
+[21] Button &quot;Speaker 1&quot; [disabled]
+[22] StaticText &quot;Good morning, everyone.&quot;
+[23] StaticText &quot;00:00:32&quot;
+[24] Button &quot;Speaker 2&quot; [disabled]
+[25] StaticText &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report. The team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+[26] Button &quot;Pause&quot;
+[27] Other
+[28] Button &quot;00:00:03, Quality Assurance Sync&quot;
+[29] StaticText &quot;00:00:03&quot;
+[30] StaticText &quot;Quality Assurance Sync&quot;
+[31] Button &quot;Expand audio panel&quot; #arrow.down.left.and.arrow.up.right
+[32] Toolbar &quot;Toolbar&quot; #Toolbar
+[35] Button &quot;QA Team Workspace&quot;
+[36] Button &quot;Search&quot;
+[37] Button &quot;Ask me anything about your recordings&quot;
+[39] Button &quot;Ask Plaud&quot;
+[40] Image &quot;tem_com_task_assignment&quot;
+[46] StaticText &quot;60&quot;
+</pre></details></td></tr><tr><td>SA-014 · android</td><td>[Recording] With everything shared, the app opens the recording on the owner&#x27;s file screen, with Shared by in place of Folder and only Find in the header</td><td><span class="v p">PASS</span></td><td>Shared by qaplaud+1, no Share, only Find in menu. Read-only native transcript loaded; audio downloaded and played, showing Pause and elapsed 00:00:22 / 00:03:41.<details><summary>android-full</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[10] compose.ui.viewinterop.ViewFactoryHolder
+[11] WebView
+[12] WebView [focused, scrollable]
+[13] View #root
+[14] EditText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot; [editable]
+[16] Image
+[17] TextView &quot;Today 11:23 AM&quot;
+[19] Image
+[20] TextView &quot;Shared by qaplaud+1&quot;
+[21] Button &quot;2 Sp eakers&quot;
+[22] Button &quot;Audio &amp; transcript&quot;
+[25] TextView &quot;QA WD-F SUMMARY&quot; #qa-wd-f-summary
+[26] ListView
+[28] View &quot;• &quot;
+[29] TextView &quot;The workspace default template is ready for regression testing in the test environment.&quot;
+[31] View &quot;• &quot;
+[32] TextView &quot;The team will run web checks before mobile checks and file new bugs under the parent epic.&quot;
+[34] View &quot;• &quot;
+[35] TextView &quot;The next release is planned for the week of January 4, 2027; the owner will confirm its date on January 1. Michael will share the report, and the team will review open questions.&quot;
+[36] TextView &quot;QA-F-END&quot;
+[41] View &quot;Back&quot;
+[42] Button
+[45] View &quot;More options&quot;
+[46] Button
+</pre></details><details><summary>android-more</summary><pre style="white-space:pre-wrap">[0] ViewGroup #content
+[4] ScrollView
+[6] TextView &quot;Find&quot;
+</pre></details><details><summary>android-audio-top</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[18] TextView &quot;Library&quot; [possibly occluded - verify visible before interaction]
+[20] TextView &quot;Ask Plaud&quot; [possibly occluded - verify visible before interaction]
+[28] View &quot;Back&quot;
+[29] Button
+[32] View &quot;More options&quot;
+[33] Button
+[34] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[36] TextView &quot;Today 11:23 AM&quot;
+[38] TextView &quot;Shared by qaplaud+1&quot;
+[40] TextView &quot;2 Speakers&quot;
+[45] TextView &quot;Chapters&quot;
+[46] TextView &quot;Quality Assurance Sync&quot;
+[47] compose.ui.viewinterop.ViewFactoryHolder
+[49] TextView &quot;00:00:22&quot;
+[50] TextView &quot;00:03:41&quot;
+[51] View &quot;Pause&quot;
+[53] View &quot;Skip back 15 seconds&quot;
+[54] Button
+[56] View &quot;Skip forward 15 seconds&quot;
+[57] Button
+[59] View &quot;Playback speed&quot;
+[60] Button
+[63] TextView &quot;00:00:00&quot;
+[64] TextView &quot;Speaker 1&quot;
+[65] TextView &quot;Good morning, everyone.&quot;
+[68] TextView &quot;00:00:01&quot;
+[69] TextView &quot;Speaker 2&quot;
+[70] TextView &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+</pre></details></td></tr><tr><td>SA-015 · ios</td><td>[Recording] A summary-only share shows Overview with no Transcript row and no audio</td><td><span class="v p">PASS</span></td><td>Entire summary-only recording displayed summary through QA-F-END, no Audio &amp; transcript, player or transcript text.<details><summary>ios-summary</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[5] Other
+[7] Button &quot;More options&quot; #fileDetail.more
+[8] WebView [scrollable]
+[12] Other &quot;Plaud Detail Editor&quot; [focused]
+[13] TextField [content=&quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;, focused, editable]
+[14] StaticText &quot;Today at 11:25\u202fAM&quot; [focused]
+[15] StaticText &quot;Shared by qaplaud+1&quot; [focused]
+[16] Button &quot;2 Sp eakers&quot; [focused]
+[17] Other &quot;QA WD-F SUMMARY&quot; [value=&quot;2&quot;, focused]
+[18] StaticText &quot;QA WD-F SUMMARY&quot; [focused]
+[20] Other &quot;The workspace default template is ready for regression testing in the test environment.&quot; [focused]
+[21] Other &quot;•&quot; [focused]
+[23] StaticText &quot;The workspace default template is ready for regression testing in the test environment.&quot; [value=&quot;• The workspace default template is ready for regression testing in the test environment.&quot;, focused]
+[24] Other &quot;The team will run web checks before mobile checks and file new bugs under the parent epic.&quot; [focused]
+[25] Other &quot;•&quot; [focused]
+[27] StaticText &quot;The team will run web checks before mobile checks and file new bugs under the parent epic.&quot; [value=&quot;• The team will run web checks before mobile checks and file new bugs under the parent epic.&quot;, focused]
+[28] Other &quot;The release is planned for the week of January 4, 2027; the owner will confirm the date on January 1. Michael will share the report, and the team will review open questions.&quot; [focused]
+[29] Other &quot;•&quot; [focused]
+[31] StaticText &quot;The release is planned for the week of January 4, 2027; the owner will confirm the date on January 1. Michael will share the report, and the team will review open questions.&quot; [value=&quot;• The release is planned for the week of January 4, 2027; the owner will confirm the date on January 1. Michael will share the report, and the team will review open questions.&quot;, focused]
+[33] StaticText &quot;QA-F-END&quot; [focused]
+[35] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[36] Other
+[37] Other &quot;Horizontal scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[38] Other
+[39] Toolbar &quot;Toolbar&quot; #Toolbar
+[42] Button &quot;Search&quot;
+[43] Button &quot;Ask me anything about your recordings&quot;
+[45] Button &quot;Ask Plaud&quot;
+[46] Image &quot;tem_com_task_assignment&quot;
+[52] StaticText &quot;60&quot;
+</pre></details></td></tr><tr><td>SA-015 · android</td><td>[Recording] A summary-only share shows Overview with no Transcript row and no audio</td><td><span class="v p">PASS</span></td><td>Summary through QA-F-END is displayed; no Audio &amp; transcript, audio player or transcript text.<details><summary>android-summary</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[10] compose.ui.viewinterop.ViewFactoryHolder
+[11] WebView
+[12] WebView [focused]
+[13] View #root
+[14] EditText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot; [editable]
+[16] Image
+[17] TextView &quot;Today 11:25 AM&quot;
+[19] Image
+[20] TextView &quot;Shared by qaplaud+1&quot;
+[21] Button &quot;2 Sp eakers&quot;
+[24] TextView &quot;QA WD-F SUMMARY&quot; #qa-wd-f-summary
+[25] ListView
+[27] View &quot;• &quot;
+[28] TextView &quot;The workspace default template is ready for regression testing in the test environment.&quot;
+[30] View &quot;• &quot;
+[31] TextView &quot;The team will run web checks before mobile checks and file new bugs under the parent epic.&quot;
+[33] View &quot;• &quot;
+[34] TextView &quot;The release is planned for the week of January 4, 2027; the owner will confirm the date on January 1. Michael will share the report, and the team will review open questions.&quot;
+[35] TextView &quot;QA-F-END&quot;
+[40] View &quot;Back&quot;
+[41] Button
+[44] View &quot;More options&quot;
+[45] Button
+</pre></details><details><summary>android-transcript2</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[18] TextView &quot;Library&quot; [possibly occluded - verify visible before interaction]
+[20] TextView &quot;Ask Plaud&quot; [possibly occluded - verify visible before interaction]
+[29] View &quot;Back&quot;
+[30] Button
+[33] View &quot;More options&quot;
+[34] Button
+[35] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[37] TextView &quot;Dec 23, 1:47 PM&quot;
+[39] TextView &quot;Shared by qaplaud+1&quot;
+[41] TextView &quot;2 Speakers&quot;
+[47] TextView &quot;Chapters&quot;
+[48] TextView &quot;Quality Assurance Product Sync&quot;
+[49] compose.ui.viewinterop.ViewFactoryHolder
+[51] TextView &quot;00:00:00&quot;
+[52] TextView &quot;00:00:00&quot;
+[53] View &quot;Download audio&quot;
+[55] View &quot;Skip back 15 seconds&quot;
+[56] Button
+[58] View &quot;Skip forward 15 seconds&quot;
+[59] Button
+[61] View &quot;Playback speed&quot;
+[62] Button
+[65] TextView &quot;00:00:00&quot;
+[66] TextView &quot;Speaker 1&quot;
+[67] TextView &quot;Good morning, everyone.&quot;
+[70] TextView &quot;00:00:01&quot;
+[71] TextView &quot;Speaker 2&quot;
+[72] TextView &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+</pre></details></td></tr><tr><td>SA-019 · ios</td><td>[Search] App search includes shared recordings, and content that wasn&#x27;t shared never matches</td><td><span class="v b">BLOCKED</span></td><td>Own/shared pricing results verified on iOS, but required transcript-only zebrafinch fixture and second 4.0 Team workspace unavailable.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-019 · android</td><td>[Search] App search includes shared recordings, and content that wasn&#x27;t shared never matches</td><td><span class="v b">BLOCKED</span></td><td>Own/shared pricing results verified on iOS, but required transcript-only zebrafinch fixture and second 4.0 Team workspace unavailable.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-020 · ios</td><td>[Access] When the owner removes me, tapping the row still on screen shows &quot;File not found&quot; and the item leaves the list</td><td><span class="v p">PASS</span></td><td>Web removed the sole recipient; share lookup returned Private share not found (40400). Tapping the stale native row kept the list, showed current accepted Can&#x27;t open this file toast, removed row; refresh kept it absent.<details><summary>ios-before-remove</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] NavigationBar #Shared with me (0,62 402x54)
+  [4] Button &quot;Back&quot; (20,66 36x36)
+  [5] StaticText &quot;Shared with me&quot; (139,73 123x20)
+  [6] Button &quot;Search&quot; (290,66 36x36)
+  [7] Button &quot;More options&quot; (346,66 36x36)
+   [8] SegmentedControl (24,128 354x31)
+    [9] Button &quot;All&quot; [selected] (24,128 118x32)
+    [10] Button &quot;This workspace&quot; (142,128 118x32)
+    [11] Button &quot;External&quot; (260,128 82x32)
+   [12] ScrollView [scrollable] (0,171 402x703)
+    [15] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot; (68,187 296x19)
+    [16] Image &quot;file_recording&quot; (32,195 24x24)
+    [17] StaticText &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot; (68,210 195x17)
+    [18] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot; (68,267 290x19)
+    [19] Image &quot;file_recording&quot; (32,275 24x24)
+    [20] StaticText &quot;qaplaud+1 · 11:25 AM - 3m 41s&quot; (68,291 196x17)
+    [21] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot; (68,348 297x19)
+    [22] Image &quot;file_recording&quot; (32,356 24x24)
+    [23] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot; (68,372 256x17)
+    [24] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot; (68,429 298x19)
+    [25] Image &quot;file_recording&quot; (32,437 24x24)
+    [26] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot; (68,452 256x17)
+    [27] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot; (68,509 293x19)
+    [28] Image &quot;file_recording&quot; (32,517 24x24)
+    [29] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot; (68,533 257x17)
+    [30] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;] (369,171 30x641)
+     [31] Other (396,439 3x370)
+   [32] Button &quot;Ask me anything about your recordings&quot; (40,768 160x64)
+   [33] Button &quot;Ask Plaud&quot; (208,768 124x64)
+ [34] Toolbar &quot;Toolbar&quot; #Toolbar (0,0 402x874)
+ [37] Button &quot;QA Team Workspace&quot; (29,116 199x3)
+ [38] Button &quot;Search&quot; (257,116 42x3)
+ [39] Button &quot;Ask me anything about your recordings&quot; (40,768 272x64)
+ [41] Button &quot;Ask Plaud&quot; (332,768 36x64)
+  [42] Image &quot;tem_com_task_assignment&quot; (332,768 36x64)
+ [48] StaticText &quot;45&quot; (342,120 44x44)
+</pre></details><details><summary>ios-after-remove-tap</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #Shared with me
+[4] Button &quot;Back&quot;
+[5] StaticText &quot;Shared with me&quot;
+[6] Button &quot;Search&quot;
+[7] Button &quot;More options&quot;
+[8] SegmentedControl
+[9] Button &quot;All&quot; [selected]
+[10] Button &quot;This workspace&quot;
+[11] Button &quot;External&quot;
+[12] ScrollView [scrollable]
+[15] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[16] Image &quot;file_recording&quot;
+[17] StaticText &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[18] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[19] Image &quot;file_recording&quot;
+[20] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[21] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[22] Image &quot;file_recording&quot;
+[23] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[24] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[25] Image &quot;file_recording&quot;
+[26] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+[27] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[28] Other
+[29] Button &quot;Ask me anything about your recordings&quot;
+[30] Button &quot;Ask Plaud&quot;
+[31] Toolbar &quot;Toolbar&quot; #Toolbar
+[34] Button &quot;QA Team Workspace&quot;
+[35] Button &quot;Search&quot;
+[36] StaticText &quot;Can&#x27;t open this file. It may have been deleted or moved.&quot;
+[37] Button &quot;Ask me anything about your recordings&quot;
+[39] Button &quot;Ask Plaud&quot;
+[40] Image &quot;tem_com_task_assignment&quot;
+[46] StaticText &quot;60&quot;
+</pre></details><details><summary>ios-remove-refresh</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #Shared with me
+[4] Button &quot;Back&quot;
+[5] StaticText &quot;Shared with me&quot;
+[6] Button &quot;Search&quot;
+[7] Button &quot;More options&quot;
+[8] SegmentedControl
+[9] Button &quot;All&quot; [selected]
+[10] Button &quot;This workspace&quot;
+[11] Button &quot;External&quot;
+[12] ScrollView [scrollable]
+[15] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[16] Image &quot;file_recording&quot;
+[17] StaticText &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[18] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[19] Image &quot;file_recording&quot;
+[20] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[21] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[22] Image &quot;file_recording&quot;
+[23] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[24] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[25] Image &quot;file_recording&quot;
+[26] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+[27] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[28] Other
+[29] Button &quot;Ask me anything about your recordings&quot;
+[30] Button &quot;Ask Plaud&quot;
+[31] Toolbar &quot;Toolbar&quot; #Toolbar
+[34] Button &quot;QA Team Workspace&quot;
+[35] Button &quot;Search&quot;
+[36] Button &quot;Ask me anything about your recordings&quot;
+[38] Button &quot;Ask Plaud&quot;
+[39] Image &quot;tem_com_task_assignment&quot;
+[45] StaticText &quot;60&quot;
+</pre></details></td></tr><tr><td>SA-020 · android</td><td>[Access] When the owner removes me, tapping the row still on screen shows &quot;File not found&quot; and the item leaves the list</td><td><span class="v p">PASS</span></td><td>After web removes recipient, tapping stale row stays on list, shows current Can&#x27;t open this file toast (screenshot), removes row; refresh keeps it absent.<details><summary>android-before-remove</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[47] TextView &quot;qaplaud+1 · 1:24 PM - 3m 41s&quot;
+[49] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[50] TextView &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[55] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[56] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[58] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[59] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details><details><summary>android-removed-tap</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[47] TextView &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[49] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[50] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[55] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[56] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details><details><summary>android-remove-refresh</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[47] TextView &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[49] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[50] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[55] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[56] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details></td></tr><tr><td>SA-021 · ios</td><td>[Access] When the owner deletes the recording, it leaves Shared with me on the app</td><td><span class="v p">PASS</span></td><td>Fresh summary recording successfully trashed by owner; pull-refresh shows it absent from list, exact title search returns No matches found.<details><summary>ios-deleted-list</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #Shared with me
+[4] Button &quot;Back&quot;
+[5] StaticText &quot;Shared with me&quot;
+[6] Button &quot;Search&quot;
+[7] Button &quot;More options&quot;
+[8] SegmentedControl
+[9] Button &quot;All&quot; [selected]
+[10] Button &quot;This workspace&quot;
+[11] Button &quot;External&quot;
+[12] ScrollView [scrollable]
+[15] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[16] Image &quot;file_recording&quot;
+[17] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[18] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[19] Image &quot;file_recording&quot;
+[20] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[21] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[22] Image &quot;file_recording&quot;
+[23] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+[24] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[25] Other
+[26] Button &quot;Ask me anything about your recordings&quot;
+[27] Button &quot;Ask Plaud&quot;
+[28] Toolbar &quot;Toolbar&quot; #Toolbar
+[31] Button &quot;QA Team Workspace&quot;
+[32] Button &quot;Search&quot;
+[33] Button &quot;Ask me anything about your recordings&quot;
+[35] Button &quot;Ask Plaud&quot;
+[36] Image &quot;tem_com_task_assignment&quot;
+[42] StaticText &quot;60&quot;
+</pre></details><details><summary>ios-deleted-search</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[6] Image &quot;search&quot;
+[7] TextField [content=&quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;, focused, editable]
+[8] Button &quot;Clear&quot;
+[9] ScrollView [scrollable]
+[14] Button &quot;Shared with me&quot;
+[15] Button &quot;Clear&quot;
+[17] Button &quot;Type&quot;
+[19] Image &quot;chevron_down&quot;
+[21] Button &quot;Speaker&quot;
+[23] Button &quot;Date range&quot;
+[25] Image &quot;chevron_down&quot;
+[27] Image &quot;graph_empty_state&quot;
+[28] StaticText &quot;No matches found for “QA-20261228-1119...-SUMMARY-pricing”&quot;
+[29] StaticText &quot;Try adjusting keywords to see more results&quot;
+[30] Toolbar &quot;Toolbar&quot; #Toolbar
+[33] Button &quot;QA Team Workspace&quot;
+[34] Button &quot;Search&quot;
+[40] StaticText &quot;60&quot;
+</pre></details></td></tr><tr><td>SA-021 · android</td><td>[Access] When the owner deletes the recording, it leaves Shared with me on the app</td><td><span class="v p">PASS</span></td><td>Owner moved fresh summary recording to Trash successfully. After pull refresh it is absent from shared list; exact title search returns No matches found.<details><summary>android-deleted-list</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[47] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[49] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[50] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details><details><summary>android-deleted-search</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[19] TextView &quot;Library&quot;
+[21] TextView &quot;Ask Plaud&quot;
+[23] TextView &quot;Tools&quot;
+[25] TextView &quot;Settings&quot;
+[27] TextView &quot;Help center&quot;
+[29] TextView &quot;Developer&quot;
+[35] View &quot;Cancel&quot;
+[37] EditText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot; [editable]
+[40] View &quot;Clear&quot;
+[41] Button
+[43] HorizontalScrollView [scrollable]
+[46] TextView &quot;Shared with me&quot;
+[47] Button
+[48] Button &quot;Clear&quot;
+[51] TextView &quot;Type&quot;
+[52] Button
+[55] TextView &quot;Speaker&quot;
+[56] Button
+[59] TextView &quot;Date range&quot;
+[60] Button
+[62] TextView &quot;No matches found for “QA-20261228-1119...-SUMMARY-pricing”&quot;
+[63] TextView &quot;Try adjusting keywords to see more results&quot;
+[67] TextView &quot;Ask me anything about your recordings&quot;
+[69] View &quot;Ask Plaud&quot;
+[71] Button
+</pre></details></td></tr><tr><td>SA-025 · ios</td><td>[Invite] Each invitee sees only the items picked for them on the app</td><td><span class="v b">BLOCKED</span></td><td>Second recipient and per-invitee permissions on the same recording were not validated in staging; separate full and summary fixtures do not complete this case.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-025 · android</td><td>[Invite] Each invitee sees only the items picked for them on the app</td><td><span class="v b">BLOCKED</span></td><td>Second recipient and per-invitee permissions on the same recording were not validated in staging; separate full and summary fixtures do not complete this case.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-026 · ios</td><td>[Move] On the app, with Keep a copy off, the move confirm shows &quot;Anyone outside &quot;&lt;Project A&gt;&quot; will lose access.&quot;</td><td><span class="v b">BLOCKED</span></td><td>No prepared own fixture shared with the required Project member and three outside recipients. Move-confirm case cannot be completed with current fixture set.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-026 · android</td><td>[Move] On the app, with Keep a copy off, the move confirm shows &quot;Anyone outside &quot;&lt;Project A&gt;&quot; will lose access.&quot;</td><td><span class="v b">BLOCKED</span></td><td>No prepared own fixture shared with the required Project member and three outside recipients. Move-confirm case cannot be completed with current fixture set.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-037 · ios</td><td>[List] A new invite shows at the top with no dot on the row, the Library heading or the drawer</td><td><span class="v p">PASS</span></td><td>Fresh summary invite was newest, followed by full and older shares, sharer shown. No unread dots on drawer/Library or list; opening and returning preserved plain rows.<details><summary>lastios</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] NavigationBar #Shared with me (0,62 402x54)
+  [4] Button &quot;Back&quot; (20,66 36x36)
+  [5] StaticText &quot;Shared with me&quot; (139,73 123x20)
+  [6] Button &quot;Search&quot; (290,66 36x36)
+  [7] Button &quot;More options&quot; (346,66 36x36)
+   [8] SegmentedControl (24,128 354x31)
+    [9] Button &quot;All&quot; [selected] (24,128 118x32)
+    [10] Button &quot;This workspace&quot; (142,128 118x32)
+    [11] Button &quot;External&quot; (260,128 82x32)
+   [12] ScrollView [scrollable] (0,171 402x703)
+    [15] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot; (68,187 296x19)
+    [16] Image &quot;file_recording&quot; (32,195 24x24)
+    [17] StaticText &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot; (68,210 195x17)
+    [18] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot; (68,267 290x19)
+    [19] Image &quot;file_recording&quot; (32,275 24x24)
+    [20] StaticText &quot;qaplaud+1 · 11:25 AM - 3m 41s&quot; (68,291 196x17)
+    [21] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot; (68,348 297x19)
+    [22] Image &quot;file_recording&quot; (32,356 24x24)
+    [23] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot; (68,372 256x17)
+    [24] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot; (68,429 298x19)
+    [25] Image &quot;file_recording&quot; (32,437 24x24)
+    [26] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot; (68,452 256x17)
+    [27] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot; (68,509 293x19)
+    [28] Image &quot;file_recording&quot; (32,517 24x24)
+    [29] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot; (68,533 257x17)
+    [30] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;] (369,171 30x641)
+     [31] Other (396,439 3x370)
+   [32] Button &quot;Ask me anything about your recordings&quot; (40,768 160x64)
+   [33] Button &quot;Ask Plaud&quot; (208,768 124x64)
+ [34] Toolbar &quot;Toolbar&quot; #Toolbar (0,0 402x874)
+ [37] Button &quot;QA Team Workspace&quot; (29,116 199x3)
+ [38] Button &quot;Search&quot; (257,116 42x3)
+ [39] Button &quot;Ask me anything about your recordings&quot; (40,768 272x64)
+ [40] Button &quot;Ask Plaud&quot; (332,768 36x64)
+ [44] StaticText &quot;28&quot; (342,120 44x44)
+</pre></details><details><summary>ios-drawer</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [5] NavigationBar #Library (329,62 402x54)
+  [6] Button &quot;Open side navigation&quot; (349,66 36x36)
+   [8] ScrollView [scrollable] (329,0 402x874)
+    [14] Button &quot;icon_chevron_right, Imports, Sep 21 at 3:56 PM - 0 items&quot; (329,116 402x45)
+     [15] Image &quot;icon_folder_folder&quot; (369,131 40x10)
+     [16] Button &quot;icon_chevron_right&quot; (353,116 16x13)
+     [17] Image &quot;ic_folder_import&quot; (386,116 11x15)
+    [19] Button &quot;icon_chevron_right, Welcome to Plaud, Oct 30 at 1:49 PM - 1 items&quot; (329,164 402x73)
+     [20] Image &quot;icon_folder_folder&quot; (369,177 40x14)
+     [21] Button &quot;icon_chevron_right&quot; (353,189 16x16)
+     [22] Image &quot;ic_hand&quot; (381,191 16x16)
+    [24] Button &quot;icon_chevron_right, QA-20261228-1119-WD-SW-OWN-pricing, 11:52 AM - 1 items&quot; (329,237 402x75)
+     [25] Image &quot;icon_folder_folder&quot; (369,253 40x40)
+     [26] Button &quot;icon_chevron_right&quot; (353,265 16x16)
+    [28] Button &quot;icon_chevron_right, QA-20261222-1326-WD-FIN-V2-FOLLOW, Dec 22 at 1:39 PM - 1 items&quot; (329,312 402x75)
+     [29] Image &quot;icon_folder_folder&quot; (369,328 40x40)
+     [30] Button &quot;icon_chevron_right&quot; (353,340 16x16)
+    [32] Button &quot;icon_chevron_right, QA-20261222-1326-WD-FIN-NEXT, Dec 22 at 1:34 PM - 1 items&quot; (329,388 402x75)
+     [33] Image &quot;icon_folder_folder&quot; (369,404 40x40)
+     [34] Button &quot;icon_chevron_right&quot; (353,416 16x16)
+    [36] Button &quot;icon_chevron_right, QA-20261222-1326-WD-FIN-ONE, Dec 22 at 1:32 PM - 1 items&quot; (329,464 402x75)
+     [37] Image &quot;icon_folder_folder&quot; (369,480 40x40)
+     [38] Button &quot;icon_chevron_right&quot; (353,492 16x16)
+    [39] StaticText &quot;Team files&quot; (353,569 97x24)
+    [41] Button &quot;icon_chevron_right, General, View only - 25 items&quot; (329,615 402x75)
+     [42] Image &quot;icon_folder_folder&quot; (369,631 40x14)
+     [43] Button &quot;icon_chevron_right&quot; (353,643 16x16)
+     [44] Image &quot;folder_meeting&quot; (381,645 16x16)
+    [45] StaticText &quot;Shared with me&quot; (353,713 148x24)
+   [48] Button &quot;Ask me anything about your recordings&quot; (369,768 160x64)
+ [49] Toolbar &quot;Toolbar&quot; #Toolbar (329,0 402x874)
+ [52] Button &quot;QA Team Workspace&quot; (24,62 207x44)
+  [53] Image &quot;tem_com_real_estate_24&quot; (31,69 30x30)
+ [55] Button &quot;Search&quot; (261,62 44x44)
+  [56] Image &quot;search&quot; (261,62 44x44)
+ [57] ScrollView [scrollable] (0,106 329x768)
+  [59] Button &quot;Home&quot; (0,122 329x52)
+   [60] Image &quot;folder_home&quot; (24,134 28x28)
+  [62] Button &quot;Library&quot; [selected] (0,180 329x52)
+   [63] Image &quot;folder&quot; (24,192 28x28)
+  [65] Button &quot;Ask Plaud&quot; (0,238 329x52)
+   [66] Image &quot;member_ask&quot; (24,250 28x28)
+  [68] Button &quot;Tools&quot; (0,296 329x52)
+   [69] Image &quot;toolbox&quot; (24,308 28x28)
+  [71] Button &quot;Settings&quot; #sideNav.settings (0,376 329x52)
+   [72] Image &quot;sidenav_setting&quot; (24,388 28x28)
+  [74] Button &quot;Help center&quot; (0,434 329x52)
+   [75] Image &quot;help&quot; (24,446 28x28)
+  [77] Button &quot;Developer&quot; (0,492 329x52)
+   [78] Image &quot;preference&quot; (24,504 28x28)
+ [80] Button &quot;Ask me anything about your recordings&quot; (369,768 272x64)
+ [87] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details><details><summary>ios-before-remove</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] NavigationBar #Shared with me (0,62 402x54)
+  [4] Button &quot;Back&quot; (20,66 36x36)
+  [5] StaticText &quot;Shared with me&quot; (139,73 123x20)
+  [6] Button &quot;Search&quot; (290,66 36x36)
+  [7] Button &quot;More options&quot; (346,66 36x36)
+   [8] SegmentedControl (24,128 354x31)
+    [9] Button &quot;All&quot; [selected] (24,128 118x32)
+    [10] Button &quot;This workspace&quot; (142,128 118x32)
+    [11] Button &quot;External&quot; (260,128 82x32)
+   [12] ScrollView [scrollable] (0,171 402x703)
+    [15] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot; (68,187 296x19)
+    [16] Image &quot;file_recording&quot; (32,195 24x24)
+    [17] StaticText &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot; (68,210 195x17)
+    [18] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot; (68,267 290x19)
+    [19] Image &quot;file_recording&quot; (32,275 24x24)
+    [20] StaticText &quot;qaplaud+1 · 11:25 AM - 3m 41s&quot; (68,291 196x17)
+    [21] StaticText &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot; (68,348 297x19)
+    [22] Image &quot;file_recording&quot; (32,356 24x24)
+    [23] StaticText &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot; (68,372 256x17)
+    [24] StaticText &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot; (68,429 298x19)
+    [25] Image &quot;file_recording&quot; (32,437 24x24)
+    [26] StaticText &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot; (68,452 256x17)
+    [27] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot; (68,509 293x19)
+    [28] Image &quot;file_recording&quot; (32,517 24x24)
+    [29] StaticText &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot; (68,533 257x17)
+    [30] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;] (369,171 30x641)
+     [31] Other (396,439 3x370)
+   [32] Button &quot;Ask me anything about your recordings&quot; (40,768 160x64)
+   [33] Button &quot;Ask Plaud&quot; (208,768 124x64)
+ [34] Toolbar &quot;Toolbar&quot; #Toolbar (0,0 402x874)
+ [37] Button &quot;QA Team Workspace&quot; (29,116 199x3)
+ [38] Button &quot;Search&quot; (257,116 42x3)
+ [39] Button &quot;Ask me anything about your recordings&quot; (40,768 272x64)
+ [41] Button &quot;Ask Plaud&quot; (332,768 36x64)
+  [42] Image &quot;tem_com_task_assignment&quot; (332,768 36x64)
+ [48] StaticText &quot;45&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-037 · android</td><td>[List] A new invite shows at the top with no dot on the row, the Library heading or the drawer</td><td><span class="v p">PASS</span></td><td>Re-invited full QA share was newest at 1:24 PM, followed by summary and older shares, sharer shown. Drawer has no unread marker and list screenshot shows no dots; opening and returning preserved plain rows.<details><summary>android-drawer</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot;
+[13] View &quot;Search&quot;
+[17] TextView &quot;Home&quot;
+[19] TextView &quot;Library&quot;
+[21] TextView &quot;Ask Plaud&quot;
+[23] TextView &quot;Tools&quot;
+[25] TextView &quot;Settings&quot;
+[27] TextView &quot;Help center&quot;
+[29] TextView &quot;Developer&quot;
+</pre></details><details><summary>android-after-hubtap</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[47] TextView &quot;qaplaud+1 · 1:24 PM - 3m 41s&quot;
+[49] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[50] TextView &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[55] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[56] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[58] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[59] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details><details><summary>android-before-remove</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Back&quot;
+[27] TextView &quot;Shared with me&quot;
+[29] View &quot;Search&quot;
+[30] Button
+[32] View &quot;More options&quot;
+[33] Button
+[36] TextView &quot;This workspace&quot;
+[37] RadioButton
+[39] TextView &quot;External&quot;
+[40] RadioButton
+[42] TextView &quot;All&quot; [possibly occluded - verify visible before interaction]
+[43] RadioButton
+[46] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[47] TextView &quot;qaplaud+1 · 1:24 PM - 3m 41s&quot;
+[49] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[50] TextView &quot;qaplaud+1 · 11:27 AM - 3m 41s&quot;
+[52] TextView &quot;QA-20261223-1345-WD-SWM-AUDIO-only&quot;
+[53] TextView &quot;qaplaud+1 · Dec 23 at 1:51 PM - 3m 42s&quot;
+[55] TextView &quot;QA-20261223-1345-WD-SWM-SUMMARY-only&quot;
+[56] TextView &quot;qaplaud+1 · Dec 23 at 1:50 PM - 3m 41s&quot;
+[58] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[59] TextView &quot;qaplaud+1 · Dec 23 at 1:48 PM - 3m 41s&quot;
+</pre></details></td></tr><tr><td>SA-044 · ios</td><td>[Recording] On the phone, a share email for a file in one of my workspaces opens it in that workspace in the app</td><td><span class="v b">BLOCKED</span></td><td>The local iOS simulator does not have a mail client. The case requires opening the actual share email and tapping its button on the phone. Generic HTTPS/native routing does not complete the email-client steps.</td></tr><tr><td>SA-044 · android</td><td>[Recording] On the phone, a share email for a file in one of my workspaces opens it in that workspace in the app</td><td><span class="v b">BLOCKED</span></td><td>Gmail is installed but no authenticated recipient inbox or delivered share email is provisioned on this emulator. Actual email-button and cold-start steps cannot be executed. SA-044 also lacks second 4.0 Team.<details><summary>ios-workspaces</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [3] Other &quot;dismiss popup&quot; #PopoverDismissRegion (-402,-874 1206x2622)
+  [5] Button &quot;Sheet Grabber&quot; #SheetGrabber [value=&quot;Half screen&quot;] (152,411 96x3)
+   [11] StaticText &quot;Switch workspace&quot; (31,441 202x28)
+   [12] Button &quot;Close&quot; (328,434 42x42)
+   [13] ScrollView [scrollable] (8,495 386x370)
+    [15] StaticText &quot;qaplaud+5&quot; (31,509 76x18)
+    [16] StaticText &quot;qaplaud+5@gmail.com&quot; (31,532 144x16)
+    [17] Button &quot;3.0 QA Workspace, Admin&quot; #workspaceSwitcher.row.team (31,589 339x47)
+     [18] Image &quot;tem_com_real_estate_24&quot; (32,603 19x19)
+     [19] StaticText &quot;3.0 QA Workspace&quot; (61,603 133x18)
+     [20] StaticText &quot;Admin&quot; (206,605 34x13)
+    [21] Button &quot;QA Team Workspace&quot; #workspaceSwitcher.row.team [selected] (31,643 339x46)
+     [22] Image &quot;tem_com_real_estate_24&quot; (32,657 19x19)
+     [24] Image &quot;Selected&quot; #checkmark [selected] (352,660 13x13)
+   [25] Toolbar &quot;Toolbar&quot; #Toolbar (8,415 386x450)
+   [32] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details></td></tr><tr><td>SA-051 · ios</td><td>[Search] The Location filter offers Shared with me, and picking it limits results to shared recordings</td><td><span class="v p">PASS</span></td><td>Picked General then Shared with me; only Shared selected and General unchecked. Shared pricing hits exclude own file, own exact query and Project Steve Jobs query show no matches. Clearing chip restores Location with My files, General and shared hits.<details><summary>ios-location-cleared-project</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[6] NavigationBar #Location
+[7] StaticText &quot;Location&quot;
+[9] Button &quot;Done&quot;
+[10] Button &quot;Cancel&quot;
+[11] StaticText &quot;1 items&quot;
+[12] ScrollView [scrollable]
+[17] Image &quot;icon_folder_expand&quot;
+[18] StaticText &quot;My files&quot;
+[19] Button &quot;icon_chevron_down&quot;
+[20] StaticText &quot;8 items&quot;
+[21] Image &quot;icon_folder_folder&quot;
+[22] StaticText &quot;Recordings&quot;
+[23] Image &quot;check_null&quot;
+[24] Button &quot;icon_chevron_right&quot;
+[25] Image &quot;ic_file_recording&quot;
+[26] StaticText &quot;Sep 21 at 3:56 PM - 3 items&quot;
+[27] Image &quot;icon_folder_folder&quot;
+[28] StaticText &quot;Imports&quot;
+[29] Image &quot;check_null&quot;
+[30] Button &quot;icon_chevron_right&quot;
+[31] Image &quot;ic_folder_import&quot;
+[32] StaticText &quot;Sep 21 at 3:56 PM - 0 items&quot;
+[33] Image &quot;icon_folder_folder&quot;
+[34] StaticText &quot;Welcome to Plaud&quot;
+[35] Image &quot;check_null&quot;
+[36] Button &quot;icon_chevron_right&quot;
+[37] Image &quot;ic_hand&quot;
+[38] StaticText &quot;Oct 30 at 1:49 PM - 1 items&quot;
+[39] Image &quot;icon_folder_folder&quot;
+[40] StaticText &quot;QA-20261228-1119-WD-SW-OWN-pricing&quot;
+[41] Image &quot;check_null&quot;
+[42] Button &quot;icon_chevron_right&quot;
+[43] StaticText &quot;11:52 AM - 1 items&quot;
+[44] Image &quot;icon_folder_folder&quot;
+[45] StaticText &quot;QA-20261222-1326-WD-FIN-V2-FOLLOW&quot;
+[46] Image &quot;check_null&quot;
+[47] Button &quot;icon_chevron_right&quot;
+[48] StaticText &quot;Dec 22 at 1:39 PM - 1 items&quot;
+[49] Image &quot;icon_folder_folder&quot;
+[50] StaticText &quot;QA-20261222-1326-WD-FIN-NEXT&quot;
+[51] Image &quot;check_null&quot;
+[52] Button &quot;icon_chevron_right&quot;
+[53] StaticText &quot;Dec 22 at 1:34 PM - 1 items&quot;
+[54] Image &quot;icon_folder_folder&quot;
+[55] StaticText &quot;QA-20261222-1326-WD-FIN-ONE&quot;
+[56] Image &quot;check_null&quot;
+[57] Button &quot;icon_chevron_right&quot;
+[58] StaticText &quot;Dec 22 at 1:32 PM - 1 items&quot;
+[59] Image &quot;icon_folder_folder&quot; [selected]
+[60] StaticText &quot;Shared with me&quot; [selected]
+[61] Image &quot;check_all&quot; [selected]
+[62] StaticText &quot;Team files&quot;
+[63] Image &quot;icon_folder_folder&quot;
+[64] StaticText &quot;General&quot;
+[65] Image &quot;check_null&quot;
+[66] Button &quot;icon_chevron_right&quot;
+[67] Image &quot;folder_meeting&quot;
+[68] Other &quot;Vertical scroll bar, 2 pages&quot; [value=&quot;11%&quot;]
+[69] Other
+[70] Toolbar &quot;Toolbar&quot; #Toolbar
+[77] StaticText &quot;60&quot;
+</pre></details><details><summary>ios-search-shared</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[6] Image &quot;search&quot;
+[7] TextField [content=&quot;pricing&quot;, focused, editable]
+[8] Button &quot;Clear&quot;
+[9] ScrollView [scrollable]
+[14] Button &quot;Shared with me&quot;
+[15] Button &quot;Clear&quot;
+[17] Button &quot;Type&quot;
+[19] Image &quot;chevron_down&quot;
+[21] Button &quot;Speaker&quot;
+[23] Button &quot;Date range&quot;
+[25] Image &quot;chevron_down&quot;
+[27] StaticText &quot;Search results&quot;
+[28] Button &quot;Best match&quot;
+[29] Button
+[31] ScrollView [scrollable]
+[34] Button &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing, Shared by qaplaud+1 · 11:25 AM - 3m 41s&quot;
+[35] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[36] Image &quot;file_recording&quot;
+[37] StaticText &quot;Shared by qaplaud+1 · 11:25 AM - 3m 41s&quot;
+[38] Button &quot;QA-20261228-1119-WD-SW-FULL-pricing, Shared by qaplaud+1 · 11:23 AM - 3m 41s&quot;
+[39] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[40] Image &quot;file_recording&quot;
+[41] StaticText &quot;Shared by qaplaud+1 · 11:23 AM - 3m 41s&quot;
+[42] Button &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review, Shared by qaplaud+1 · Dec 23 at 1:47 PM - 3m 41s&quot;
+[43] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[44] Image &quot;file_recording&quot;
+[45] StaticText &quot;Shared by qaplaud+1 · Dec 23 at 1:47 PM - 3m 41s&quot;
+[46] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[47] Other
+[48] Toolbar &quot;Toolbar&quot; #Toolbar
+[51] Button &quot;Search&quot;
+[57] StaticText &quot;41&quot;
+</pre></details><details><summary>ios-search-own-excluded</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[6] Image &quot;search&quot;
+[7] TextField [content=&quot;QA-20261228-1119-WD-SW-OWN-pricing&quot;, focused, editable]
+[8] Button &quot;Clear&quot;
+[9] ScrollView [scrollable]
+[14] Button &quot;Shared with me&quot;
+[15] Button &quot;Clear&quot;
+[17] Button &quot;Type&quot;
+[19] Image &quot;chevron_down&quot;
+[21] Button &quot;Speaker&quot;
+[23] Button &quot;Date range&quot;
+[25] Image &quot;chevron_down&quot;
+[27] Image &quot;graph_empty_state&quot;
+[28] StaticText &quot;No matches found for “QA-20261228-1119...D-SW-OWN-pricing”&quot;
+[29] StaticText &quot;Try adjusting keywords to see more results&quot;
+[30] Button &quot;Ask me anything about your recordings&quot;
+[31] Button &quot;Ask Plaud&quot;
+[32] Toolbar &quot;Toolbar&quot; #Toolbar
+[35] Button &quot;QA Team Workspace&quot;
+[36] Button &quot;Search&quot;
+[37] Button &quot;Ask me anything about your recordings&quot;
+[43] StaticText &quot;60&quot;
+</pre></details><details><summary>ios-search-all</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[6] Image &quot;search&quot;
+[7] TextField [content=&quot;pricing&quot;, focused, editable]
+[8] Button &quot;Clear&quot;
+[9] ScrollView [scrollable]
+[14] Button &quot;Location&quot;
+[16] Image &quot;chevron_down&quot;
+[18] Button &quot;Type&quot;
+[20] Image &quot;chevron_down&quot;
+[22] Button &quot;Speaker&quot;
+[24] Button &quot;Date range&quot;
+[27] StaticText &quot;Search results&quot;
+[28] Button &quot;Best match&quot;
+[29] Button
+[31] ScrollView [scrollable]
+[34] Button &quot;QA-20261228-1119-WD-SW-OWN-pricing, My files · 11:51 AM - 31s&quot;
+[35] StaticText &quot;QA-20261228-1119-WD-SW-OWN-pricing&quot;
+[36] Image &quot;file_recording&quot;
+[37] StaticText &quot;My files · 11:51 AM - 31s&quot;
+[38] Button &quot;Steve Jobs &amp; Bill Gates_ A Conversation That Shaped Technology, tain. The price. When Steve first came up, it was going to be a lot cheaper computer than it ended up. Being,, General · Aug 26 at 2:38 PM - 1h 21m 5s&quot;
+[39] StaticText &quot;Steve Jobs &amp; Bill Gates_ A Conversation That Shaped Technology&quot;
+[40] Image &quot;file_recording&quot;
+[41] StaticText &quot;tain. The price. When Steve first came up, it was going to be a lot cheaper computer than it ended up. Being,&quot;
+[42] StaticText &quot;General · Aug 26 at 2:38 PM - 1h 21m 5s&quot;
+[43] Button &quot;08-26 Interview: Steve Jobs &amp; Bill Gates_ A Conversation That Shaped Technology — Historical, Platform Philosophies, Future Computing Horizons, tain. The price. When Steve first came up, it was going to be a lot cheaper computer than it ended up being, b, General · Aug 26 at 2:38 PM - 1h 21m 5s&quot;
+[44] StaticText &quot;08-26 Interview: Steve Jobs &amp; Bill Gates_ A Conversation That Shaped Technology — Historical, Platform Philosophies, Future Computing Horizons&quot;
+[45] Image &quot;file_recording&quot;
+[46] StaticText &quot;tain. The price. When Steve first came up, it was going to be a lot cheaper computer than it ended up being, b&quot;
+[47] StaticText &quot;General · Aug 26 at 2:38 PM - 1h 21m 5s&quot;
+[48] Button &quot;07-16 Radio Drama: David MametGlengarry Glen Ross — Glengarry Sales Contest and Office Robbery, Immediate price: Two sets would cost $100, but Levine cannot pay it then. Levine’s promise: He says he will br, General · Jul 16 at 10:27 AM - 1h 18m 51s&quot;
+[49] StaticText &quot;07-16 Radio Drama: David MametGlengarry Glen Ross — Glengarry Sales Contest and Office Robbery&quot;
+[50] Image &quot;file_recording&quot;
+[51] StaticText &quot;Immediate price: Two sets would cost $100, but Levine cannot pay it then. Levine’s promise: He says he will br&quot;
+[52] StaticText &quot;General · Jul 16 at 10:27 AM - 1h 18m 51s&quot;
+[53] Button &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing, Shared by qaplaud+1 · 11:25 AM - 3m 41s&quot;
+[54] StaticText &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[55] Image &quot;file_recording&quot;
+[56] StaticText &quot;Shared by qaplaud+1 · 11:25 AM - 3m 41s&quot;
+[57] Other &quot;Vertical scroll bar, 2 pages&quot; [value=&quot;0%&quot;]
+[58] Other
+[59] Button &quot;Ask me anything about your recordings&quot;
+[60] Button &quot;Ask Plaud&quot;
+[61] Toolbar &quot;Toolbar&quot; #Toolbar
+[64] Button &quot;QA Team Workspace&quot;
+[65] Button &quot;Search&quot;
+[66] Button &quot;Ask Plaud&quot;
+[67] Image &quot;tem_com_task_assignment&quot;
+[68] Button &quot;Ask me anything about your recordings&quot;
+[75] StaticText &quot;45&quot;
+</pre></details><details><summary>ios-search-project-excluded</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Close&quot;
+[6] Image &quot;search&quot;
+[7] TextField [content=&quot;Steve Jobs&quot;, focused, editable]
+[8] Button &quot;Clear&quot;
+[9] ScrollView [scrollable]
+[14] Button &quot;Shared with me&quot;
+[15] Button &quot;Clear&quot;
+[17] Button &quot;Type&quot;
+[19] Image &quot;chevron_down&quot;
+[21] Button &quot;Speaker&quot;
+[23] Button &quot;Date range&quot;
+[25] Image &quot;chevron_down&quot;
+[27] Image &quot;graph_empty_state&quot;
+[28] StaticText &quot;No matches found for “Steve Jobs”&quot;
+[29] StaticText &quot;Try adjusting keywords to see more results&quot;
+[30] Button &quot;Ask me anything about your recordings&quot;
+[31] Toolbar &quot;Toolbar&quot; #Toolbar
+[34] Button &quot;QA Team Workspace&quot;
+[35] Button &quot;Search&quot;
+[36] Button &quot;Ask me anything about your recordings&quot;
+[42] StaticText &quot;60&quot;
+</pre></details></td></tr><tr><td>SA-051 · android</td><td>[Search] The Location filter offers Shared with me, and picking it limits results to shared recordings</td><td><span class="v p">PASS</span></td><td>Selected General then Shared with me: one item, Shared checked and General unchecked. Shared pricing results only; Project Steve Jobs and own exact query return no matches. Clear restores Location, own/General/shared pricing hits.<details><summary>android-location-project-clear</summary><pre style="white-space:pre-wrap">[2] FrameLayout #content
+[7] View &quot;Close sheet&quot;
+[11] View &quot;Close&quot;
+[12] TextView &quot;Location&quot;
+[13] TextView &quot;1 items&quot;
+[15] TextView &quot;Done&quot;
+[19] TextView &quot;Dec 23 at 1:37 PM - 3 items&quot;
+[22] View &quot;Expand&quot;
+[23] TextView &quot;Imports&quot;
+[24] TextView &quot;Sep 21 at 3:56 PM - 0 items&quot;
+[27] View &quot;Expand&quot;
+[28] TextView &quot;Welcome to Plaud&quot;
+[29] TextView &quot;Oct 30 at 1:49 PM - 1 items&quot;
+[32] View &quot;Expand&quot;
+[33] TextView &quot;QA-20261228-1119-WD-SW-OWN-pricing&quot;
+[34] TextView &quot;11:52 AM - 1 items&quot;
+[37] View &quot;Expand&quot;
+[38] TextView &quot;QA-20261222-1326-WD-FIN-V2-FOLLOW&quot;
+[39] TextView &quot;Dec 22 at 1:39 PM - 1 items&quot;
+[42] View &quot;Expand&quot;
+[43] TextView &quot;QA-20261222-1326-WD-FIN-NEXT&quot;
+[44] TextView &quot;Dec 23 at 2:02 PM - 1 items&quot;
+[47] View &quot;Expand&quot;
+[48] TextView &quot;QA-20261222-1326-WD-FIN-ONE&quot;
+[49] TextView &quot;Dec 22 at 1:32 PM - 1 items&quot;
+[51] TextView &quot;Shared with me&quot;
+[52] TextView &quot;Team files&quot;
+[55] View &quot;Expand&quot;
+[56] TextView &quot;General&quot;
+[57] TextView &quot;Viewer - 25 items&quot;
+</pre></details><details><summary>android-search-shared</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[19] TextView &quot;Library&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Cancel&quot;
+[27] EditText &quot;pricing&quot; [focused, editable]
+[30] View &quot;Clear&quot;
+[31] Button
+[33] HorizontalScrollView [scrollable]
+[36] TextView &quot;Shared with me&quot;
+[37] Button
+[38] Button &quot;Clear&quot;
+[41] TextView &quot;Type&quot;
+[42] Button
+[45] TextView &quot;Speaker&quot;
+[46] Button
+[49] TextView &quot;Date range&quot;
+[50] Button
+[52] TextView &quot;Search results&quot;
+[54] TextView &quot;Best match&quot;
+[57] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[58] TextView &quot;Shared by qaplaud+1 · 11:23 AM - 3m 41s&quot;
+[60] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot;
+[61] TextView &quot;Shared by qaplaud+1 · 11:25 AM - 3m 41s&quot;
+[63] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[64] TextView &quot;Shared by qaplaud+1 · Dec 23 at 1:47 PM - 3m 41s&quot;
+[68] TextView &quot;Ask me anything about your recordings&quot;
+[70] View &quot;Ask Plaud&quot;
+[72] Button
+</pre></details><details><summary>android-search-project-excluded</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[19] TextView &quot;Library&quot;
+[21] TextView &quot;Ask Plaud&quot;
+[23] TextView &quot;Tools&quot;
+[25] TextView &quot;Settings&quot;
+[27] TextView &quot;Help center&quot;
+[29] TextView &quot;Developer&quot;
+[35] View &quot;Cancel&quot;
+[37] EditText &quot;Steve Jobs&quot; [focused, editable]
+[40] View &quot;Clear&quot;
+[41] Button
+[43] HorizontalScrollView [scrollable]
+[46] TextView &quot;Shared with me&quot;
+[47] Button
+[48] Button &quot;Clear&quot;
+[51] TextView &quot;Type&quot;
+[52] Button
+[55] TextView &quot;Speaker&quot;
+[56] Button
+[59] TextView &quot;Date range&quot;
+[60] Button
+[62] TextView &quot;No matches found for “Steve Jobs”&quot;
+[63] TextView &quot;Try adjusting keywords to see more results&quot;
+[67] TextView &quot;Ask me anything about your recordings&quot;
+[69] View &quot;Ask Plaud&quot;
+[71] Button
+</pre></details><details><summary>android-search-own-excluded</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[19] TextView &quot;Library&quot;
+[21] TextView &quot;Ask Plaud&quot;
+[23] TextView &quot;Tools&quot;
+[25] TextView &quot;Settings&quot;
+[27] TextView &quot;Help center&quot;
+[29] TextView &quot;Developer&quot;
+[35] View &quot;Cancel&quot;
+[37] EditText &quot;QA-20261228-1119-WD-SW-OWN-pricing&quot; [editable]
+[40] View &quot;Clear&quot;
+[41] Button
+[43] HorizontalScrollView [scrollable]
+[46] TextView &quot;Shared with me&quot;
+[47] Button
+[48] Button &quot;Clear&quot;
+[51] TextView &quot;Type&quot;
+[52] Button
+[55] TextView &quot;Speaker&quot;
+[56] Button
+[59] TextView &quot;Date range&quot;
+[60] Button
+[62] TextView &quot;No matches found for “QA-20261228-1119...D-SW-OWN-pricing”&quot;
+[63] TextView &quot;Try adjusting keywords to see more results&quot;
+[67] TextView &quot;Ask me anything about your recordings&quot;
+[69] View &quot;Ask Plaud&quot;
+[71] Button
+</pre></details><details><summary>android-search-all</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[17] TextView &quot;Home&quot; [possibly occluded - verify visible before interaction]
+[19] TextView &quot;Library&quot; [possibly occluded - verify visible before interaction]
+[25] View &quot;Cancel&quot;
+[27] EditText &quot;pricing&quot; [editable]
+[30] View &quot;Clear&quot;
+[31] Button
+[33] HorizontalScrollView [scrollable]
+[36] TextView &quot;Location&quot;
+[37] Button
+[40] TextView &quot;Type&quot;
+[41] Button
+[44] TextView &quot;Speaker&quot;
+[45] Button
+[48] TextView &quot;Date range&quot;
+[49] Button
+[51] TextView &quot;Search results&quot;
+[53] TextView &quot;Best match&quot;
+[56] TextView &quot;QA-20261228-1119-WD-SW-OWN-pricing&quot;
+[57] TextView &quot;My files · 11:51 AM - 31s&quot;
+[59] TextView &quot;Steve Jobs &amp; Bill Gates_ A Conversation That Shaped Technology&quot;
+[60] TextView &quot;tain. The price. When Steve first came up, it was going to be a lot cheaper computer than it ended up. Being, &quot;
+[61] TextView &quot;General · Aug 26 at 2:38 PM - 1h 21m 5s&quot;
+[63] TextView &quot;08-26 Interview: Steve Jobs &amp; Bill Gates_ A Conversation That Shaped Technology — Historical, Platform Philosophies, Future Computing Horizons&quot;
+[64] TextView &quot;tain. The price. When Steve first came up, it was going to be a lot cheaper computer than it ended up being, b&quot;
+[65] TextView &quot;General · Aug 26 at 2:38 PM - 1h 21m 5s&quot;
+[67] TextView &quot;07-16 Radio Drama: David MametGlengarry Glen Ross — Glengarry Sales Contest and Office Robbery&quot;
+[68] TextView &quot;Immediate price: Two sets would cost $100, but Levine cannot pay it then. Levine’s promise: He says he will br&quot;
+[69] TextView &quot;General · Jul 16 at 10:27 AM - 1h 18m 51s&quot; [possibly occluded - verify visible before interaction]
+[71] TextView &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot; [possibly occluded - verify visible before interaction]
+[73] TextView &quot;QA-20261228-1119-WD-SW-SUMMARY-pricing&quot; [possibly occluded - verify visible before interaction]
+[77] TextView &quot;Ask me anything about your recordings&quot;
+[79] View &quot;Ask Plaud&quot;
+[81] Button
+</pre></details></td></tr><tr><td>SA-053 · android</td><td>[Open link] On Android, a share link opened from another app opens the recording in the Plaud app</td><td><span class="v b">BLOCKED</span></td><td>No provisioned delivered share link in another app (recipient Gmail inbox or Messages conversation) to tap. A generic OS open_link control does not complete this source-app link test.</td></tr><tr><td>SA-059 · ios</td><td>[Share] Copy link on an own recording copies a link with nobody invited</td><td><span class="v b">BLOCKED</span></td><td>Share sheet and Copy link with sole Owner verified; Copied to clipboard confirmation captured. Final paste received an unrelated concurrent-session report URL after native app restart, so clipboard isolation/pasted share link could not be verified. Notes unavailable; Reminders onboarding exited.<details><summary>ios-own-share</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot; (0,0 402x874)
+ [7] Button &quot;Help&quot; (24,78 44x44)
+ [8] Button &quot;Done&quot; (306,78 72x42)
+ [9] StaticText &quot;Share&quot; (178,90 44x19)
+ [10] Button &quot;Add email addresses to invite&quot; (24,158 318x48)
+  [11] Image &quot;user&quot; (40,172 20x20)
+ [13] StaticText &quot;Only people you invite can access this file.&quot; (24,218 276x17)
+ [14] ScrollView [scrollable] (24,251 354x505)
+  [16] StaticText &quot;qaplaud+5 (You)&quot; (24,273 123x19)
+  [17] StaticText &quot;Owner&quot; (334,274 43x17)
+ [18] Button &quot;Copy link&quot; (24,768 354x48)
+ [19] Toolbar &quot;Toolbar&quot; #Toolbar (0,62 402x812)
+ [26] StaticText &quot;60&quot; (342,120 44x44)
+</pre></details><details><summary>ios-copy-repeat</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[7] Button &quot;Help&quot;
+[8] Button &quot;Done&quot;
+[9] StaticText &quot;Share&quot;
+[10] Button &quot;Add email addresses to invite&quot;
+[11] Image &quot;user&quot;
+[13] StaticText &quot;Only people you invite can access this file.&quot;
+[14] ScrollView [scrollable]
+[16] StaticText &quot;qaplaud+5 (You)&quot;
+[17] StaticText &quot;Owner&quot;
+[18] Button &quot;Copy link&quot;
+[19] Toolbar &quot;Toolbar&quot; #Toolbar
+[21] StaticText &quot;Copied to clipboard&quot;
+[27] StaticText &quot;60&quot;
+</pre></details><details><summary>ios-pasted</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Open side navigation&quot;
+[6] Image &quot;search&quot;
+[7] TextField [content=&quot;https://michael-deen.github.io/plaud-audit-log-report/shared-with-me-staging-20261228/&quot;, focused, editable]
+[8] Button &quot;Clear&quot;
+[9] ScrollView [scrollable]
+[14] Button &quot;Location&quot;
+[17] Button &quot;Type&quot;
+[20] Button &quot;Speaker&quot;
+[21] Other
+[24] CollectionView #home.fileList [scrollable]
+[25] Cell [possibly occluded - verify visible before interaction]
+[28] Other &quot;Vertical scroll bar, 2 pages&quot; [value=&quot;0%&quot;]
+[29] StaticText &quot;Search results&quot;
+[30] Button &quot;Best match&quot;
+[31] Button
+[33] Image &quot;search_filter_chevron&quot;
+[34] ScrollView [scrollable]
+[36] StaticText &quot;Loading...&quot;
+[37] Other &quot;Vertical scroll bar, 1 page&quot; [value=&quot;0%&quot;]
+[38] Other
+[39] Button &quot;Ask me anything about your recordings&quot;
+[40] Button &quot;Ask Plaud&quot;
+[41] Toolbar &quot;Toolbar&quot; #Toolbar
+[44] Button &quot;QA Team Workspace&quot;
+[45] Button &quot;Search&quot;
+[46] ScrollView [scrollable]
+[48] Button &quot;Ask me anything about your recordings&quot;
+[49] Button &quot;Ask Plaud&quot;
+[55] StaticText &quot;46&quot;
+</pre></details></td></tr><tr><td>SA-059 · android</td><td>[Share] Copy link on an own recording copies a link with nobody invited</td><td><span class="v b">BLOCKED</span></td><td>Share sheet, sole Owner, Copy link, Copied to clipboard confirmation and OS clipboard staging share URL verified. No usable notes editor on emulator; Calendar requires Google sign-in, so exact paste-into-note step not completed.<details><summary>android-own-share</summary><pre style="white-space:pre-wrap">[2] FrameLayout #content
+[7] View &quot;Close sheet&quot;
+[10] TextView &quot;Share&quot;
+[12] View &quot;Help&quot;
+[14] TextView &quot;Done&quot;
+[15] Button
+[17] TextView &quot;Add email addresses to invite&quot;
+[18] TextView &quot;Only people you invite can access this file.&quot;
+[20] TextView &quot;qaplaud+5&quot;
+[21] TextView &quot; (You)&quot;
+[22] TextView &quot;Owner&quot;
+[24] TextView &quot;Copy link&quot;
+[25] Button
+</pre></details><details><summary>android-copy</summary><pre style="white-space:pre-wrap">[2] FrameLayout #content
+[7] View &quot;Close sheet&quot;
+[10] TextView &quot;Share&quot;
+[12] View &quot;Help&quot;
+[14] TextView &quot;Done&quot;
+[15] Button
+[17] TextView &quot;Add email addresses to invite&quot;
+[18] TextView &quot;Only people you invite can access this file.&quot;
+[20] TextView &quot;qaplaud+5&quot;
+[21] TextView &quot; (You)&quot;
+[22] TextView &quot;Owner&quot;
+[24] TextView &quot;Copy link&quot; [possibly occluded - verify visible before interaction]
+[25] Button
+</pre></details></td></tr><tr><td>SA-063 · ios</td><td>[Recording] Audio &amp; transcript on a shared recording opens with no transcript version error, and has no version switcher</td><td><span class="v p">PASS</span></td><td>Two full-content shared recordings loaded native transcripts without transcript-version error or Original text switcher. Fresh full recording remained loaded during audio playback; second recording observed again 35 seconds after entry.<details><summary>ios-transcript1</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Back&quot;
+[5] Button &quot;More options&quot;
+[6] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[7] StaticText &quot;Today at 11:23\u202fAM&quot;
+[8] StaticText &quot;Shared by qaplaud+1&quot;
+[9] StaticText &quot;2 Speakers&quot;
+[11] ScrollView [scrollable]
+[14] Button &quot;Chapters, Quality Assurance Sync&quot;
+[15] StaticText &quot;Chapters&quot;
+[16] StaticText &quot;Quality Assurance Sync&quot;
+[17] Image &quot;arrowtriangle_down&quot;
+[18] Other &quot;Audio waveform&quot; [value=&quot;00:00:00&quot;]
+[19] Image &quot;graph_sound_wave&quot;
+[20] StaticText &quot;00:00:00&quot;
+[21] StaticText &quot;00:00:00&quot;
+[22] Button &quot;Download audio&quot;
+[23] Button &quot;Skip back 15 seconds&quot; [disabled]
+[24] Other
+[25] Button &quot;Skip forward 15 seconds&quot; [disabled]
+[26] Other
+[27] Button &quot;Playback settings&quot; [disabled]
+[28] Image &quot;multicolor_transcript_polished&quot;
+[29] StaticText &quot;Transcript&quot;
+[30] StaticText &quot;00:00:00&quot;
+[31] Button &quot;Speaker 1&quot; [disabled]
+[32] StaticText &quot;Good morning, everyone.&quot;
+[33] StaticText &quot;00:00:01&quot;
+[34] Button &quot;Speaker 2&quot; [disabled]
+[35] StaticText &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+[36] Button &quot;Download audio&quot;
+[37] Button &quot;00:00:00, Quality Assurance Sync&quot;
+[38] StaticText &quot;00:00:00&quot;
+[39] StaticText &quot;Quality Assurance Sync&quot;
+[40] Button &quot;Expand audio panel&quot; #arrow.down.left.and.arrow.up.right
+[41] Toolbar &quot;Toolbar&quot; #Toolbar
+[44] Button &quot;QA Team Workspace&quot;
+[45] Button &quot;Search&quot;
+[46] Button &quot;Ask me anything about your recordings&quot;
+[48] Button &quot;Ask Plaud&quot;
+[49] Image &quot;tem_com_task_assignment&quot;
+[55] StaticText &quot;60&quot;
+</pre></details><details><summary>ios-playing</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Back&quot;
+[5] Button &quot;More options&quot;
+[6] StaticText &quot;QA-20261228-1119-WD-SW-FULL-pricing&quot;
+[7] StaticText &quot;Today at 11:23\u202fAM&quot;
+[8] StaticText &quot;Shared by qaplaud+1&quot;
+[9] StaticText &quot;2 Speakers&quot;
+[11] ScrollView [scrollable]
+[14] Other
+[15] Other
+[16] StaticText &quot;00:00:01&quot;
+[17] Button &quot;Speaker 2&quot; [disabled]
+[18] Other
+[19] StaticText &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+[20] StaticText &quot;00:00:31&quot;
+[21] Button &quot;Speaker 1&quot; [disabled]
+[22] StaticText &quot;Good morning, everyone.&quot;
+[23] StaticText &quot;00:00:32&quot;
+[24] Button &quot;Speaker 2&quot; [disabled]
+[25] StaticText &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report. The team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+[26] Button &quot;Pause&quot;
+[27] Other
+[28] Button &quot;00:00:03, Quality Assurance Sync&quot;
+[29] StaticText &quot;00:00:03&quot;
+[30] StaticText &quot;Quality Assurance Sync&quot;
+[31] Button &quot;Expand audio panel&quot; #arrow.down.left.and.arrow.up.right
+[32] Toolbar &quot;Toolbar&quot; #Toolbar
+[35] Button &quot;QA Team Workspace&quot;
+[36] Button &quot;Search&quot;
+[37] Button &quot;Ask me anything about your recordings&quot;
+[39] Button &quot;Ask Plaud&quot;
+[40] Image &quot;tem_com_task_assignment&quot;
+[46] StaticText &quot;60&quot;
+</pre></details><details><summary>ios-transcript2-start</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Back&quot;
+[5] Button &quot;More options&quot;
+[6] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[7] StaticText &quot;Dec 23 at 1:47\u202fPM&quot;
+[8] StaticText &quot;Shared by qaplaud+1&quot;
+[9] StaticText &quot;2 Speakers&quot;
+[10] ScrollView [scrollable]
+[13] Button &quot;Chapters, Quality Assurance Product Sync&quot;
+[14] StaticText &quot;Chapters&quot;
+[15] StaticText &quot;Quality Assurance Product Sync&quot;
+[16] Image &quot;arrowtriangle_down&quot;
+[17] Other &quot;Audio waveform&quot; [value=&quot;00:00:00&quot;]
+[18] Image &quot;graph_sound_wave&quot;
+[19] StaticText &quot;00:00:00&quot;
+[20] StaticText &quot;00:00:00&quot;
+[21] Button &quot;Download audio&quot;
+[22] Button &quot;Skip back 15 seconds&quot; [disabled]
+[23] Other
+[24] Button &quot;Skip forward 15 seconds&quot; [disabled]
+[25] Other
+[26] Button &quot;Playback settings&quot; [disabled]
+[27] Image &quot;multicolor_transcript_polished&quot;
+[28] StaticText &quot;Transcript&quot;
+[29] StaticText &quot;00:00:00&quot;
+[30] Button &quot;Speaker 1&quot; [disabled]
+[31] StaticText &quot;Good morning, everyone.&quot;
+[32] StaticText &quot;00:00:01&quot;
+[33] Button &quot;Speaker 2&quot; [disabled]
+[34] StaticText &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+[36] Button &quot;Download audio&quot;
+[37] Button &quot;00:00:00, Quality Assurance Product Sync&quot;
+[38] StaticText &quot;00:00:00&quot;
+[39] StaticText &quot;Quality Assurance Product Sync&quot;
+[40] Button &quot;Expand audio panel&quot; #arrow.down.left.and.arrow.up.right
+[41] Toolbar &quot;Toolbar&quot; #Toolbar
+[44] Button &quot;QA Team Workspace&quot;
+[45] Button &quot;Search&quot;
+[46] Button &quot;Ask me anything about your recordings&quot;
+[47] Button &quot;Ask Plaud&quot;
+[53] StaticText &quot;52&quot;
+</pre></details><details><summary>ios-transcript2-after10</summary><pre style="white-space:pre-wrap">[0] Application &quot;Plaud&quot;
+[3] NavigationBar #_TtGC7SwiftUI32NavigationStackHosting
+[4] Button &quot;Back&quot;
+[5] Button &quot;More options&quot;
+[6] StaticText &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[7] StaticText &quot;Dec 23 at 1:47\u202fPM&quot;
+[8] StaticText &quot;Shared by qaplaud+1&quot;
+[9] StaticText &quot;2 Speakers&quot;
+[10] ScrollView [scrollable]
+[13] Button &quot;Chapters, Quality Assurance Product Sync&quot;
+[14] StaticText &quot;Chapters&quot;
+[15] StaticText &quot;Quality Assurance Product Sync&quot;
+[16] Image &quot;arrowtriangle_down&quot;
+[17] Other &quot;Audio waveform&quot; [value=&quot;00:00:00&quot;]
+[18] Image &quot;graph_sound_wave&quot;
+[19] StaticText &quot;00:00:00&quot;
+[20] StaticText &quot;00:00:00&quot;
+[21] Button &quot;Download audio&quot;
+[22] Button &quot;Skip back 15 seconds&quot; [disabled]
+[23] Other
+[24] Button &quot;Skip forward 15 seconds&quot; [disabled]
+[25] Other
+[26] Button &quot;Playback settings&quot; [disabled]
+[27] Image &quot;multicolor_transcript_polished&quot;
+[28] StaticText &quot;Transcript&quot;
+[29] StaticText &quot;00:00:00&quot;
+[30] Button &quot;Speaker 1&quot; [disabled]
+[31] StaticText &quot;Good morning, everyone.&quot;
+[32] StaticText &quot;00:00:01&quot;
+[33] Button &quot;Speaker 2&quot; [disabled]
+[34] StaticText &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+[36] Button &quot;Download audio&quot;
+[37] Button &quot;00:00:00, Quality Assurance Product Sync&quot;
+[38] StaticText &quot;00:00:00&quot;
+[39] StaticText &quot;Quality Assurance Product Sync&quot;
+[40] Button &quot;Expand audio panel&quot; #arrow.down.left.and.arrow.up.right
+[41] Toolbar &quot;Toolbar&quot; #Toolbar
+[44] Button &quot;QA Team Workspace&quot;
+[45] Button &quot;Search&quot;
+[46] Button &quot;Ask me anything about your recordings&quot;
+[47] Button &quot;Ask Plaud&quot;
+[53] StaticText &quot;60&quot;
+</pre></details></td></tr><tr><td>SA-063 · android</td><td>[Recording] Audio &amp; transcript on a shared recording opens with no transcript version error, and has no version switcher</td><td><span class="v p">PASS</span></td><td>Two shared full recordings loaded transcripts without version error or Original text switcher. First observed during 22 seconds playback; second observed again 21 seconds after entry.<details><summary>android-transcript2-after10</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[18] TextView &quot;Library&quot; [possibly occluded - verify visible before interaction]
+[20] TextView &quot;Ask Plaud&quot; [possibly occluded - verify visible before interaction]
+[29] View &quot;Back&quot;
+[30] Button
+[33] View &quot;More options&quot;
+[34] Button
+[35] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[37] TextView &quot;Dec 23, 1:47 PM&quot;
+[39] TextView &quot;Shared by qaplaud+1&quot;
+[41] TextView &quot;2 Speakers&quot;
+[46] TextView &quot;Chapters&quot;
+[47] TextView &quot;Quality Assurance Product Sync&quot;
+[48] compose.ui.viewinterop.ViewFactoryHolder
+[50] TextView &quot;00:00:00&quot;
+[51] TextView &quot;00:00:00&quot;
+[52] View &quot;Download audio&quot;
+[54] View &quot;Skip back 15 seconds&quot;
+[55] Button
+[57] View &quot;Skip forward 15 seconds&quot;
+[58] Button
+[60] View &quot;Playback speed&quot;
+[61] Button
+[64] TextView &quot;00:00:00&quot;
+[65] TextView &quot;Speaker 1&quot;
+[66] TextView &quot;Good morning, everyone.&quot;
+[69] TextView &quot;00:00:01&quot;
+[70] TextView &quot;Speaker 2&quot;
+[71] TextView &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+</pre></details><details><summary>android-transcript2</summary><pre style="white-space:pre-wrap">[3] LinearLayout #action_bar_root
+[4] FrameLayout #content
+[5] compose.ui.platform.ComposeView
+[11] TextView &quot;QA Team Workspace&quot; [possibly occluded - verify visible before interaction]
+[13] View &quot;Search&quot; [possibly occluded - verify visible before interaction]
+[18] TextView &quot;Library&quot; [possibly occluded - verify visible before interaction]
+[20] TextView &quot;Ask Plaud&quot; [possibly occluded - verify visible before interaction]
+[29] View &quot;Back&quot;
+[30] Button
+[33] View &quot;More options&quot;
+[34] Button
+[35] TextView &quot;QA-20261223-1345-WD-SWM-FULL-pricing-review&quot;
+[37] TextView &quot;Dec 23, 1:47 PM&quot;
+[39] TextView &quot;Shared by qaplaud+1&quot;
+[41] TextView &quot;2 Speakers&quot;
+[47] TextView &quot;Chapters&quot;
+[48] TextView &quot;Quality Assurance Product Sync&quot;
+[49] compose.ui.viewinterop.ViewFactoryHolder
+[51] TextView &quot;00:00:00&quot;
+[52] TextView &quot;00:00:00&quot;
+[53] View &quot;Download audio&quot;
+[55] View &quot;Skip back 15 seconds&quot;
+[56] Button
+[58] View &quot;Skip forward 15 seconds&quot;
+[59] Button
+[61] View &quot;Playback speed&quot;
+[62] Button
+[65] TextView &quot;00:00:00&quot;
+[66] TextView &quot;Speaker 1&quot;
+[67] TextView &quot;Good morning, everyone.&quot;
+[70] TextView &quot;00:00:01&quot;
+[71] TextView &quot;Speaker 2&quot;
+[72] TextView &quot;This is the weekly product sync for the quality assurance team. First topic: the workspace default template is ready for regression testing on the test environment. Second topic: we agreed to run the web checks before the mobile checks, and to file any new bug under the parent epic. Third topic: the next release is planned for next week, and the owner will confirm the date on Friday. Action items: Michael will share the report, and the team will review the open questions. Thanks, everyone. That is the end of the meeting.&quot;
+</pre></details></td></tr></tbody></table></div>
+<h2 id="env">Environment notes</h2>
+<p>iOS source 14ebbc3d3c46be9303d8f3d3e05031d9f8afcad2; Android source 97d99fdc51634f64674b79eef46203ecbc09e846. Fresh QA fixtures verified against staging. Older installed-app crashes are excluded from branch verdicts.</p>
+<h2 id="accounts">Test accounts</h2>
+<p class="mut">Existing accounts, version 4.0 confirmed through native Team/Projects UI. Echo account IDs and unverified user IDs are recorded as unavailable.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Handle</th><th>Version</th><th>Env / region</th><th>Account ID</th><th>User ID</th><th>Member ID</th><th>Workspace ID</th><th>Created or existing</th></tr></thead><tbody><tr><td>Admin / sharer</td><td>qaplaud+1@gmail.com</td><td>4.0</td><td>pre / US</td><td>Unavailable</td><td>c4a76f5eb7f143bcaf92105f334e9883</td><td>mem_g8nrnEshYQ</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr><tr><td>Member / recipient</td><td>qaplaud+5@gmail.com</td><td>4.0</td><td>pre / US</td><td>Unavailable</td><td>Unavailable</td><td>mem_gPTWkULYze</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr></tbody></table></div>
+<h2 id="cleanup">Cleanup</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>What was done</th><th>Checked by</th></tr></thead><tbody><tr><td>This run’s QA fixtures</td><td>QA recordings cleaned; wrapper-folder cleanup not verified</td><td>Staging owner API / UI</td></tr></tbody></table></div>
+<p>Full share: recipient removed and recording trashed via owner API. Summary-only recording trashed via owner API and absent from list/search on both platforms. Own recording moved to Trash through the signed-in iOS owner view; toast captured and fresh search shows exact own title absent. Unused SW-REMOVE import was not found in owner My files. Empty import wrapper folders may remain; they were not verified or deleted. Older fixtures and other sessions&#x27; fixtures were preserved. Web cleanup attempts for recipient-owner account stalled on disabled sign-in; native cleanup completed the recording removal.</p>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="cases.csv">Download all 37 verdicts (CSV)</a> · <a href="BUILD-NOTES.md">Build delays for engineers</a></li><li><a href="https://app.notion.com/p/42dd0604616081349b12cd044f218bba">Mobile P0 cases</a></li><li>Linear TEA-4113 / TEA-4154 and relevant mobile fix comments reviewed. No issues or messages posted.</li><li>Three obsolete rows and five edge scenarios excluded by user scope.</li></ul>
+<p class="mut">Prepared for Michael Shamsid-Deen · https://michael-deen.github.io/plaud-audit-log-report/mobile-p0-20261228/</p>
+</main>
+<script>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]||""));});</script>
+</body>
+</html>

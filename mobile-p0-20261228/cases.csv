@@ -1,0 +1,38 @@
+id,platform,verdict,reason
+SA-001,android,BLOCKED,"Team Library heading after Team files, flat list and Back button verified; Personal workspace not available in recipient picker, so full case blocked."
+SA-001,ios,BLOCKED,"Team Library heading, drawer removal, flat list and Back-to-Library verified; Personal workspace not available in recipient picker, so step 6 cannot run."
+SA-005,android,BLOCKED,Required Personal public-link and outside-account staging fixtures could not be validated. Invite rows observed; public-link half not executed.
+SA-005,ios,BLOCKED,Required Personal public-link and outside-account staging fixtures could not be validated. Invite rows observed; public-link half not executed.
+SA-009,android,NEEDS-INFO,"No mutation menu/action sheet was exposed; More contains only Find. Long-press opened the recording; Android horizontal swipes also opened it. Case title says do nothing, while expected bullets prohibit menus/actions without defining navigation; confirm whether opening is allowed. Row remains after Back."
+SA-009,ios,NEEDS-INFO,"No mutation menu/action sheet was exposed; More contains only Find. Long-press opened the recording; Android horizontal swipes also opened it. Case title says do nothing, while expected bullets prohibit menus/actions without defining navigation; confirm whether opening is allowed. Row remains after Back."
+SA-010,android,BLOCKED,Recipient workspace picker contains QA Team Workspace and 3.0 QA Workspace; required second 4.0 Team workspace is unavailable.
+SA-010,ios,BLOCKED,Recipient workspace picker contains QA Team Workspace and 3.0 QA Workspace; required second 4.0 Team workspace is unavailable.
+SA-011,android,BLOCKED,Required validated Personal sharer and second 4.0 Team workspace are unavailable; no accounts created.
+SA-011,ios,BLOCKED,Required validated Personal sharer and second 4.0 Team workspace are unavailable; no accounts created.
+SA-013,android,BLOCKED,Gmail is installed but no authenticated recipient inbox or delivered share email is provisioned on this emulator. Actual email-button and cold-start steps cannot be executed. SA-044 also lacks second 4.0 Team.
+SA-013,ios,BLOCKED,The local iOS simulator does not have a mail client. The case requires opening the actual share email and tapping its button on the phone. Generic HTTPS/native routing does not complete the email-client steps.
+SA-014,android,PASS,"Shared by qaplaud+1, no Share, only Find in menu. Read-only native transcript loaded; audio downloaded and played, showing Pause and elapsed 00:00:22 / 00:03:41."
+SA-014,ios,PASS,"Native shared recording shows Shared by qaplaud+1, no Share, only Find in More. Audio downloaded and played with Pause and elapsed 00:00:03; read-only transcript loaded."
+SA-015,android,PASS,"Summary through QA-F-END is displayed; no Audio & transcript, audio player or transcript text."
+SA-015,ios,PASS,"Entire summary-only recording displayed summary through QA-F-END, no Audio & transcript, player or transcript text."
+SA-019,android,BLOCKED,"Own/shared pricing results verified on iOS, but required transcript-only zebrafinch fixture and second 4.0 Team workspace unavailable."
+SA-019,ios,BLOCKED,"Own/shared pricing results verified on iOS, but required transcript-only zebrafinch fixture and second 4.0 Team workspace unavailable."
+SA-020,android,PASS,"After web removes recipient, tapping stale row stays on list, shows current Can't open this file toast (screenshot), removes row; refresh keeps it absent."
+SA-020,ios,PASS,"Web removed the sole recipient; share lookup returned Private share not found (40400). Tapping the stale native row kept the list, showed current accepted Can't open this file toast, removed row; refresh kept it absent."
+SA-021,android,PASS,Owner moved fresh summary recording to Trash successfully. After pull refresh it is absent from shared list; exact title search returns No matches found.
+SA-021,ios,PASS,"Fresh summary recording successfully trashed by owner; pull-refresh shows it absent from list, exact title search returns No matches found."
+SA-025,android,BLOCKED,Second recipient and per-invitee permissions on the same recording were not validated in staging; separate full and summary fixtures do not complete this case.
+SA-025,ios,BLOCKED,Second recipient and per-invitee permissions on the same recording were not validated in staging; separate full and summary fixtures do not complete this case.
+SA-026,android,BLOCKED,No prepared own fixture shared with the required Project member and three outside recipients. Move-confirm case cannot be completed with current fixture set.
+SA-026,ios,BLOCKED,No prepared own fixture shared with the required Project member and three outside recipients. Move-confirm case cannot be completed with current fixture set.
+SA-037,android,PASS,"Re-invited full QA share was newest at 1:24 PM, followed by summary and older shares, sharer shown. Drawer has no unread marker and list screenshot shows no dots; opening and returning preserved plain rows."
+SA-037,ios,PASS,"Fresh summary invite was newest, followed by full and older shares, sharer shown. No unread dots on drawer/Library or list; opening and returning preserved plain rows."
+SA-044,android,BLOCKED,Gmail is installed but no authenticated recipient inbox or delivered share email is provisioned on this emulator. Actual email-button and cold-start steps cannot be executed. SA-044 also lacks second 4.0 Team.
+SA-044,ios,BLOCKED,The local iOS simulator does not have a mail client. The case requires opening the actual share email and tapping its button on the phone. Generic HTTPS/native routing does not complete the email-client steps.
+SA-051,android,PASS,"Selected General then Shared with me: one item, Shared checked and General unchecked. Shared pricing results only; Project Steve Jobs and own exact query return no matches. Clear restores Location, own/General/shared pricing hits."
+SA-051,ios,PASS,"Picked General then Shared with me; only Shared selected and General unchecked. Shared pricing hits exclude own file, own exact query and Project Steve Jobs query show no matches. Clearing chip restores Location with My files, General and shared hits."
+SA-053,android,BLOCKED,No provisioned delivered share link in another app (recipient Gmail inbox or Messages conversation) to tap. A generic OS open_link control does not complete this source-app link test.
+SA-059,android,BLOCKED,"Share sheet, sole Owner, Copy link, Copied to clipboard confirmation and OS clipboard staging share URL verified. No usable notes editor on emulator; Calendar requires Google sign-in, so exact paste-into-note step not completed."
+SA-059,ios,BLOCKED,"Share sheet and Copy link with sole Owner verified; Copied to clipboard confirmation captured. Final paste received an unrelated concurrent-session report URL after native app restart, so clipboard isolation/pasted share link could not be verified. Notes unavailable; Reminders onboarding exited."
+SA-063,android,PASS,Two shared full recordings loaded transcripts without version error or Original text switcher. First observed during 22 seconds playback; second observed again 21 seconds after entry.
+SA-063,ios,PASS,Two full-content shared recordings loaded native transcripts without transcript-version error or Original text switcher. Fresh full recording remained loaded during audio playback; second recording observed again 35 seconds after entry.
