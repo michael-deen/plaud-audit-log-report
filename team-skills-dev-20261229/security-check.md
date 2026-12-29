@@ -1,7 +1,7 @@
 # [Web] [Team Skills] : Security checks fail and stop skills from publishing
 
 ## Summary
-Safe QA skills submitted by the member and admin accounts could not finish the security check. They ended with “Screening couldn’t complete. Please try publishing again” and were not published. This also happened after repairing a rejected script and when the admin enabled Auto-assign.
+QA skills submitted by the member and admin accounts could not finish the security check. They ended with “Screening couldn’t complete. Please try publishing again” and were not published. This also happened after repairing a rejected script and when the admin enabled Auto-assign.
 
 ## Environment
 - Web, dev/test https://web.theplaud.com (backend api.staging.theplaud.com), US.
@@ -11,13 +11,13 @@ Safe QA skills submitted by the member and admin accounts could not finish the s
 - Owner acting as admin: qa-test-us-cwj0ty2o, user ID 6024491e8bb34801aa27c7dcb6a15ef3.
 
 ## Steps
-1. In Workspace F, import a uniquely named QA skill with safe instructions. We tested a skill that returns a fixed QA version tag, a repaired script, and an admin skill with a safe echo script.
+1. In Workspace F, import a uniquely named QA skill with instructions. We tested a skill that returns a fixed QA version tag, a repaired script, and an admin skill with a echo script.
 2. Open the skill from Tools → Skills → Manage → Custom skills.
 3. Select Publish or Update, then Submit for review. For the admin check, turn on Auto-assign first.
 4. Wait for the check and open View reason when the error appears.
 
 ## Expected
-The security check finishes and the safe skill is published. A repaired skill can be republished. An approved admin skill with Auto-assign is added to Workspace defaults.
+The security check finishes and the skill is published. A repaired skill can be republished. An approved admin skill with Auto-assign is added to Workspace defaults.
 
 ## Actual
 The check could not finish, and none of these submissions became published skills. The member’s notification email says the problem is on Plaud’s side. Backend logs are needed to find the cause.
