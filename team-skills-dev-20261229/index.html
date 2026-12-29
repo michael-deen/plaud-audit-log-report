@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaud Web Team Skills Regression</title>
+<style>/* VOICE: clinical QA memo, conclusion first
+   IDEA: a test log sheet
+   PICTURE: the verdict tally row
+   COLOUR and TYPE: black on white; red for FAIL, amber for BLOCKED, purple for NEEDS-INFO; IBM Plex Sans
+   LAYOUT: single column, tables stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b5f66,#a4a8ae);--ln:light-dark(#e3e4e6,#2c2e31);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1d1b);--amb:light-dark(#8a5a00,#ffcc80);--ambbg:light-dark(#fff4e0,#3a2a10);--grn:light-dark(#1e6b34,#8ad6a0);--grnbg:light-dark(#e8f5ec,#16301f);--gr:light-dark(#f4f5f6,#1c1e20);--pur:light-dark(#5b3fb5,#c3b2ff);--purbg:light-dark(#ece6fb,#2a2342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1150px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;margin:34px 0 10px}h3{font-size:17px;margin:20px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:75ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:22px 0 0}.meta div{background:var(--bg);padding:10px 14px;min-width:0}.meta dt{font:500 11px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.meta dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.count{display:flex;align-items:baseline;gap:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 14px}.count b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 11px/1 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.05em;padding:5px 8px;border-radius:999px;white-space:nowrap}.pill.p{background:var(--grnbg);color:var(--grn)}.pill.f{background:var(--redbg);color:var(--red)}.pill.b{background:var(--ambbg);color:var(--amb)}.pill.i{background:var(--purbg);color:var(--pur)}.pill.n{background:var(--gr);color:var(--mut)}
+.eyebrow{margin:0 0 6px;color:var(--mut);font:600 13px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.lead{border-left:4px solid var(--ink);padding:12px 18px;margin:18px 0;background:var(--gr)}.lead ul{margin:8px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--ln);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600}td:first-child{white-space:nowrap}
+.v{font-size:12px;font-weight:600;padding:2px 6px;white-space:nowrap}.v.f{background:var(--redbg);color:var(--red)}.v.i{background:var(--purbg);color:var(--pur)}.v.p{background:var(--grnbg);color:var(--grn)}.v.b{background:var(--ambbg);color:var(--amb)}.v.n{background:var(--gr);color:var(--mut)}
+.tk{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--red)}.tk.none{color:var(--mut)}a.tki{color:inherit}
+code{overflow-wrap:anywhere;font-size:14px}.scroll{overflow-x:auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.draft{border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:14px 0}
+.draft h3{margin:0 0 4px}.draft h4{font-size:15px;margin:14px 0 4px}
+.draft ol,.draft ul{margin:4px 0;padding-left:22px}.draft p{margin:4px 0}
+</style>
+</head>
+<body>
+<!-- Approved run/smoke/regression layout. Populate fresh data; escape text placeholders.
+     scope_text begins with the actual run host/backend, environment and region/lane; separate comparison
+     runs explicitly. Plans say planned targets. The report hosting URL is not the run target.
+     *_html slots contain generated report markup. Never publish unresolved placeholders.
+     Personal overrides belong in a requester-owned copy, not in this shared template. -->
+<main class="band">
+<p class="eyebrow">QA regression · December 29, 2026</p>
+<h1>Plaud Web Team Skills Regression</h1>
+<p class="lede">Dev/test: web.theplaud.com · api.staging.theplaud.com · US. Workspace F: QA-AudioDeletion-F-Explore (ws_jsgCIGHHoY). 26 assigned web cases; TS-040 deferred for mobile.</p>
+<dl class="meta">
+<div><dt>Build</dt><dd>Dev/test web build; exact build ID not recorded</dd></div>
+<div><dt>Backend</dt><dd>api.staging.theplaud.com</dd></div>
+<div><dt>Browser / device</dt><dd>Playwright 159.0.8154.113 · web</dd></div>
+<div><dt>Accounts</dt><dd>Existing owner, second admin, member</dd></div>
+<div><dt>Workspace</dt><dd>QA-AudioDeletion-F-Explore · ws_jsgCIGHHoY</dd></div>
+<div><dt>Run / cases</dt><dd>QA-20261229-1051 · 26 web cases + 1 deferred mobile</dd></div>
+</dl>
+<div class="counts" aria-label="Verdict counts">
+<div class="count"><b>2</b><span class="pill p">PASS</span></div>
+<div class="count"><b>1</b><span class="pill f">FAIL</span></div>
+<div class="count"><b>23</b><span class="pill b">BLOCKED</span></div>
+<div class="count"><b>0</b><span class="pill i">NEEDS-INFO</span></div>
+</div>
+<nav class="toc">
+<a href="#time">How long it took</a><a href="#bugs">Bugs</a><a href="#blocked">Coverage gaps</a>
+<a href="#cases">All cases</a><a href="#accounts">Test accounts</a><a href="#cleanup">Cleanup</a><a href="#sources">Sources</a>
+</nav>
+<div class="lead"><b>Publication screening failed; regression incomplete</b><p>2 PASS / 1 FAIL / 23 BLOCKED. Screening failures prevented most dependent publication, update, default and invocation checks. These blockers do not establish that those behaviors are broken. TS-040 mobile was deferred.</p><p>TS-002’s disabled Update matches PR #8186; its source Published wording is outdated. Rejection emails were verified in the requested browser inbox. Failures and blockers were rechecked; missing prerequisites remain explicit.</p></div>
+<p class="mut">Tested with GPT-6 (exact ID not recorded), Codex CLI 0.180.0, Playwright Chrome.</p>
+<h2 id="time">How long it took</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Platform / cases</th><th>Start</th><th>End</th><th>Duration</th><th>Model</th></tr></thead><tbody><tr><td>QA-20261229-1051 · overall</td><td>Web / 26 scored, 1 mobile deferred</td><td>Dec 29, 2026 10:51:53 AM PST</td><td>Dec 29, 2026 12:08:44 PM PST</td><td>76.8 min</td><td>GPT-6 (exact ID not recorded) · Codex CLI 0.180.0</td></tr><tr><td>QA-20261229-1127 · final main recheck</td><td>Web / scoped cases</td><td>Dec 29, 2026 11:27:39 AM PST</td><td>Dec 29, 2026 11:56:44 AM PST</td><td>29.1 min</td><td>GPT-6 · Codex CLI 0.180.0</td></tr></tbody></table></div>
+<p class="mut">Overall elapsed time includes screening waits, controller recovery, evidence rechecks and cleanup. Final main recheck is a subset, not additional time. First attempt 10:51:53–11:06:39 PST; second attempt started 11:08:17 PST, end not recorded. Active time was not measured. No Linear bug retest session. Project remains open: screening finding not verified fixed.</p>
+<h2 id="bugs">Bugs</h2>
+<article><h3>[Web] Team Skills : Screening fails for a benign submission and is described as a guidelines rejection</h3><p>Not filed (draft ready). Service failure reproduced; backend cause unconfirmed.</p><h4>Summary</h4><p>A benign custom skill cannot finish publication screening. The error reason describes it as a community-guidelines rejection, while the banner and author email say the automated check could not finish because of a problem on Plaud’s side.</p><h4>Environment</h4><ul><li>Web, dev/test https://web.theplaud.com (backend api.staging.theplaud.com), US.</li><li>Browser: 159.0.8154.113</li><li>Workspace: QA-AudioDeletion-F-Explore (ws_jsgCIGHHoY).</li><li>Author, Member: qa-test-us-eh3aq6c9, user ID 638023b8afe34abea464e118e36a790f.</li></ul><h4>Steps</h4><ol><li>Create a private custom skill with benign instructions to reply with a single QA marker.</li><li>Publish it to the team and wait for the security check.</li><li>Open View reason after the incomplete screening banner appears; inspect the author notification.</li><li>Repeat publication with another benign fixture.</li></ol><h4>Expected</h4><p>Screening completes and produces an accurate outcome. A service error should be identified as incomplete screening rather than a community-guidelines violation.</p><h4>Actual</h4><p>The banner says the automated check did not finish. View reason says “Submission rejected” because it does not meet community guidelines, followed by “Screening couldn’t complete. Please try publishing again.” The author email explicitly attributes the incomplete security check to a problem on Plaud’s side. Valid publication fixtures did not yield an approved copy across repeated attempts.</p><p>Verified Dec 29, 2026 12:05:51 PM PST. Screenshot below; no video was captured for this recheck.</p><a href="screening-failure.png"><img src="screening-failure.png" alt="Incomplete screening incorrectly described as a community-guidelines rejection" style="max-width:100%"></a></article>
+<h2 id="blocked">Blocked and not run</h2>
+<ul><li>TS-005: Rejection state, detailed dangerous-command reason and privacy were observed. In-review timing was not fully established. The current card action is Use in chat; Revise is available from View reason. The case’s Revise-on-card wording needs updating; no confirmed product failure.</li><li>TS-044: Initial task failed; Skill access was subsequently verified ON and task retried. Retry requested clarification; meeting-summary and transcript-to-chat options answered, exclusions skipped. Save skill outcome not established; no 420-second wait is claimed.</li><li>TS-013: An approved published source skill was not available after repeated screening checks.</li><li>TS-029: An approved auto-assigned workspace skill was not available after screening.</li><li>TS-009: The new submission could not complete screening, confirmed in View reason. Publication and execution of the fixed team copy remain unverified. The saved script is being checked separately.</li><li>TS-024: An approved published source skill was not available after repeated screening checks.</li><li>TS-008: everything driven held, but these could not be established this run: one card, In review</li><li>TS-028: An approved auto-assigned workspace skill was not available after screening.</li><li>TS-019: An approved published source skill was not available after repeated screening checks.</li><li>TS-035: no live Workspace default</li><li>TS-023: An approved published source skill was not available after repeated screening checks.</li><li>TS-015: An approved published source skill was not available after repeated screening checks.</li><li>TS-014: An approved published source skill was not available after repeated screening checks.</li><li>TS-022: An approved published source skill was not available after repeated screening checks.</li><li>TS-018: An approved published source skill was not available after repeated screening checks.</li><li>TS-041: An approved auto-assigned workspace skill was not available after screening.</li><li>TS-016: An approved published source skill was not available after repeated screening checks.</li><li>TS-036: everything driven held, but these could not be established this run: member cannot invoke a skill</li><li>TS-020: An approved published source skill was not available after repeated screening checks.</li><li>TS-027: The auto-assign publish dialog and in-review state were checked, but the benign admin skill did not complete screening. Installation, default placement and mandatory-banner checks require an approved submission.</li><li>TS-031: An approved auto-assigned workspace skill was not available after screening.</li><li>TS-030: An approved auto-assigned workspace skill was not available after screening.</li><li>TS-006: An approved published source skill was not available after repeated screening checks.</li><li>TS-040: mobile deferred at Michael’s request.</li></ul>
+<h2 id="cases">All cases</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Check</th><th>Verdict</th><th>What was seen</th></tr></thead><tbody><tr><td><a href="https://app.notion.com/p/408d06046160817fb3f0c64f884efc09">TS-001</a></td><td>Unpublished skill is private to its author</td><td>PASS</td><td>&quot;qa-20261229-1052-sok&quot; is only in the author&#x27;s Custom skills: not in My contributions, not in Team skills for the author or for another member. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608179b8b0e3f84df3f945">TS-002</a></td><td>Submit a skill for team review</td><td>PASS</td><td>Publish dialog, submission confirmation, single In review card, source retention, enabled Edit with AI, disabled Delete and submission action, and privacy all verified. Disabled Update is expected after PR #8186 (merged Dec 15); the October case’s Published label is outdated. https://github.com/Plaud-AI/plaud-web/pull/8186 </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608196b8d0de7bb41c8c45">TS-004</a></td><td>First publish passes review</td><td>FAIL</td><td>A valid skill submission failed to complete screening after multiple publication attempts. The UI asks the user to try again, and the notification email says the problem is on Plaud’s side. However, the reason dialog incorrectly labels it as a community-guidelines rejection. The underlying cause has not been confirmed. <a href="screening-failure.png">Screenshot</a></td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081338ce4c1eb1f9175a6">TS-005</a></td><td>First publish is rejected</td><td>BLOCKED</td><td>Rejection state, detailed dangerous-command reason and privacy were observed. In-review timing was not fully established. The current card action is Use in chat; Revise is available from View reason. The case’s Revise-on-card wording needs updating; no confirmed product failure. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081ef974fc917a957d7a0">TS-006</a></td><td>Status banners only on the My contributions version</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d06046160815faa32e169015a59b1">TS-008</a></td><td>Resubmit after rejection and get rejected again</td><td>BLOCKED</td><td>everything driven held, but these could not be established this run: one card, In review </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081c4a62ff44bac4b97eb">TS-009</a></td><td>Resubmit after rejection and pass</td><td>BLOCKED</td><td>The new submission could not complete screening, confirmed in View reason. Publication and execution of the fixed team copy remain unverified. The saved script is being checked separately. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608168a353e56da3784f7f">TS-013</a></td><td>Source edited but not republished</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081bd867fe508e1fc36b5">TS-014</a></td><td>Republish in review keeps the old version live</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d06046160818eac01c131412e4215">TS-015</a></td><td>Republish passes - manual Update and auto update</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608136a350c1f770f0310f">TS-016</a></td><td>Republish is rejected</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081769136f8c34ae40be1">TS-018</a></td><td>Edit again during republish review</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608112903bd808d61c6186">TS-019</a></td><td>Republish rejected twice in a row</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081949c7eeef470d6cc25">TS-020</a></td><td>Author can&#x27;t install their own published skill</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081c0bf38cc522b163ee7">TS-022</a></td><td>Unpublish a published skill</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608128b971c2bc5048f04c">TS-023</a></td><td>Publish again after unpublishing</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608138895fd67282e3812f">TS-024</a></td><td>Delete a published skill - unpublish checked by default</td><td>BLOCKED</td><td>An approved published source skill was not available after repeated screening checks. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d06046160819dab55fd00ccd6b0f7">TS-027</a></td><td>Admin auto-assigns a skill to the workspace</td><td>BLOCKED</td><td>The auto-assign publish dialog and in-review state were checked, but the benign admin skill did not complete screening. Installation, default placement and mandatory-banner checks require an approved submission. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081d180e3de5311ecaaac">TS-028</a></td><td>New member gets auto-assigned skills on joining</td><td>BLOCKED</td><td>An approved auto-assigned workspace skill was not available after screening. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081a28847fdf49941abe5">TS-029</a></td><td>Remove and reinstall a Workspace default</td><td>BLOCKED</td><td>An approved auto-assigned workspace skill was not available after screening. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d06046160817faf7ff20f0466749d">TS-030</a></td><td>Workspace default updates silently</td><td>BLOCKED</td><td>An approved auto-assigned workspace skill was not available after screening. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081ba986ded17d3b824d6">TS-031</a></td><td>Admin turns off Auto-assign</td><td>BLOCKED</td><td>An approved auto-assigned workspace skill was not available after screening. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081859876fbe3f75522a5">TS-035</a></td><td>One Auto-update toggle for team and public skills</td><td>BLOCKED</td><td>no live Workspace default </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081088fc9d139444f5b80">TS-036</a></td><td>Admin turns off Skill access</td><td>BLOCKED</td><td>everything driven held, but these could not be established this run: member cannot invoke a skill </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081d6a8d3e5946f96fd9c">TS-040</a></td><td>App - team screening copy</td><td>DEFERRED</td><td>Mobile deferred at Michael’s request. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d060461608190a1edf43d403f1d0f">TS-041</a></td><td>Pick any usable skill with / in chat</td><td>BLOCKED</td><td>An approved auto-assigned workspace skill was not available after screening. </td></tr>
+<tr><td><a href="https://app.notion.com/p/408d0604616081068075d706559598a1">TS-044</a></td><td>Create a skill in Agent chat</td><td>BLOCKED</td><td>Initial task failed; Skill access was subsequently verified ON and task retried. Retry requested clarification; meeting-summary and transcript-to-chat options answered, exclusions skipped. Save skill outcome not established; no 420-second wait is claimed. </td></tr></tbody></table></div>
+<h2 id="env">Environment notes</h2>
+<p>Preflight verified all three supplied accounts in Workspace F. Skill access was ON before execution. The linked October case steps were reviewed. PR #8186 confirms the updated publication-status behavior.</p>
+<h2 id="accounts">Test accounts</h2>
+<p class="mut">Existing supplied QA accounts. Public report uses account handles; credentials and email addresses excluded. Version is observed 4.0 UI, not an independently recorded version_tag.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Handle</th><th>Version</th><th>Env / region</th><th>Account ID</th><th>User ID</th><th>Member ID</th><th>Workspace ID</th><th>Created or existing</th></tr></thead><tbody><tr><td>Owner</td><td>qa-test-us-cwj0ty2o</td><td>4.0 UI</td><td>test / US</td><td>not recorded</td><td>6024491e8bb34801aa27c7dcb6a15ef3</td><td>mem_jsgCIGHHoZ</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr>
+<tr><td>Second admin</td><td>qa-test-us-pfva7guc</td><td>4.0 UI</td><td>test / US</td><td>not recorded</td><td>92cb85dbfa33424cb6c28f4cce72d173</td><td>mem_jsgDw0ElG0</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr>
+<tr><td>Member</td><td>qa-test-us-eh3aq6c9</td><td>4.0 UI</td><td>test / US</td><td>not recorded</td><td>638023b8afe34abea464e118e36a790f</td><td>mem_jsgDIexm2k</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr></tbody></table></div>
+<h2 id="cleanup">Cleanup</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>What was done</th><th>Checked by</th></tr></thead><tbody><tr><td>Workspace Skill access</td><td>Restored ON; verified before Agent retry</td><td>Exact workspace F</td></tr><tr><td>Run-owned QA skills</td><td>Cleanup verification in progress</td><td>Only exact known run names; no Delete all</td></tr></tbody></table></div>
+<p>Cleanup verification in progress.</p>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="https://claude.ai/artifact/NMRT4EvaaBueKfWLUKrU6w#54830b4f-64f8">Assigned Dec 29 regression tab</a></li><li><a href="https://github.com/Plaud-AI/plaud-web/pull/8186">PR #8186: updated publication-status behavior</a></li><li>Linked original Notion case steps; existing Team Skills lifecycle runner.</li></ul>
+<p class="mut">Generated from this run’s fresh verdicts; earlier results are excluded.</p>
+</main>
+<script>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]||""));});</script>
+</body>
+</html>
