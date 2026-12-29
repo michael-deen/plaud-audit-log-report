@@ -1,0 +1,362 @@
+{
+  "environment": "staging",
+  "host": "https://web-staging.plaud.ai",
+  "backend": "api-test.plaud.ai",
+  "recipient": {
+    "role": "STAGE_RECIP",
+    "email": "qaplaud+5@gmail.com",
+    "user_id": "d9a9f35854624b56bcb87d4eb1af134c",
+    "workspace_id": "ws_f2BZsB3Tnq",
+    "member_id": "mem_gPTWkULYze",
+    "version": "4.0 UI",
+    "cacheReused": true
+  },
+  "fixture": {
+    "name": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+    "file_id": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+    "share_key": "e671d3bf-e786-46bc-a5d9-58e07b49b55f",
+    "created_at": "2026-12-23T21:48:46Z"
+  },
+  "global": {
+    "verdict": "PASS",
+    "request": {
+      "at": "2026-12-29T18:02:03.140Z",
+      "url": "https://api-test.plaud.ai/search-app/v4/search",
+      "method": "POST",
+      "requestId": "5141bf29-ef69-4fc6-b389-19fc3d5a9206",
+      "scopeId": "ws_f2BZsB3Tnq",
+      "scopeType": "workspace",
+      "stagingHeader": null,
+      "stagingHeaderConfigured": "us",
+      "stagingHeaderSource": "browser route override",
+      "body": {
+        "appid": "10002",
+        "query": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+        "sort": {
+          "field": "relevance"
+        },
+        "data": {
+          "app_language": "en_US"
+        }
+      }
+    },
+    "responseHeaders": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+      "access-control-allow-origin": "https://web-staging.plaud.ai",
+      "access-control-expose-headers": "",
+      "access-control-max-age": "3600",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a71ab6a9ceedf4c4-SJC",
+      "content-encoding": "gzip",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Tue, 29 Dec 2026 18:02:03 GMT",
+      "server": "cloudflare",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "traceparent": "00-bf862afda1a4fb4bf77283b6adf47e9d-7f286b7f347a654d-01",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-request-id": "00-bf862afda1a4fb4bf77283b6adf47e9d-7f286b7f347a654d-01",
+      "x-trace-id": "bf862afda1a4fb4bf77283b6adf47e9d"
+    },
+    "http": 200,
+    "status": 0,
+    "total": 18,
+    "sharedHits": 1,
+    "pt": "12/29/2026, 10:02:04 AM PST"
+  },
+  "receivedList": {
+    "http": 200,
+    "json": {
+      "status": 0,
+      "msg": "success",
+      "data": {
+        "items": [
+          {
+            "file_id": "f_01a2a4e2f4c373d8a8c2fdddb7f9f12d",
+            "name": "QA-20261223-1345-WD-SWM-AUDIO-only",
+            "file_type": "REC",
+            "duration_ms": 222620,
+            "start_time_ms": 1798062625840,
+            "group": "this_workspace",
+            "source_workspace": {
+              "workspace_id": "ws_f2BZsB3Tnq",
+              "name": "QA Team Workspace",
+              "type": "team"
+            },
+            "sharer": {
+              "user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+              "member_id": "mem_g8nrnEshYQ",
+              "name": "qaplaud+1",
+              "avatar": ""
+            },
+            "shared_at_ms": 1798062719000,
+            "access_via": [
+              "invite"
+            ],
+            "open": {
+              "route": "team",
+              "share_key": "e92927e5-cbc0-41ab-99a7-dfb57548bfc0",
+              "workspace_id": "ws_f2BZsB3Tnq"
+            }
+          },
+          {
+            "file_id": "f_01a2a4e17a2677889bdab52a69a3d0f4",
+            "name": "QA-20261223-1345-WD-SWM-SUMMARY-only",
+            "file_type": "REC",
+            "duration_ms": 221220,
+            "start_time_ms": 1798062528887,
+            "group": "this_workspace",
+            "source_workspace": {
+              "workspace_id": "ws_f2BZsB3Tnq",
+              "name": "QA Team Workspace",
+              "type": "team"
+            },
+            "sharer": {
+              "user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+              "member_id": "mem_g8nrnEshYQ",
+              "name": "qaplaud+1",
+              "avatar": ""
+            },
+            "shared_at_ms": 1798062623000,
+            "access_via": [
+              "invite"
+            ],
+            "open": {
+              "route": "team",
+              "share_key": "ceb8e60e-f1ec-4d0e-b92e-9dbee69839c9",
+              "workspace_id": "ws_f2BZsB3Tnq"
+            }
+          },
+          {
+            "file_id": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+            "name": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+            "file_type": "REC",
+            "duration_ms": 221900,
+            "start_time_ms": 1798062432330,
+            "group": "this_workspace",
+            "source_workspace": {
+              "workspace_id": "ws_f2BZsB3Tnq",
+              "name": "QA Team Workspace",
+              "type": "team"
+            },
+            "sharer": {
+              "user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+              "member_id": "mem_g8nrnEshYQ",
+              "name": "qaplaud+1",
+              "avatar": ""
+            },
+            "shared_at_ms": 1798062526000,
+            "access_via": [
+              "invite"
+            ],
+            "open": {
+              "route": "team",
+              "share_key": "e671d3bf-e786-46bc-a5d9-58e07b49b55f",
+              "workspace_id": "ws_f2BZsB3Tnq"
+            }
+          }
+        ],
+        "next_cursor": "",
+        "has_more": false,
+        "incomplete": false
+      }
+    },
+    "clientRequestObserved": true
+  },
+  "scopedControls": null,
+  "scopedExact": {
+    "request": {
+      "at": "2026-12-29T18:02:09.131Z",
+      "url": "https://api-test.plaud.ai/search-app/v4/search",
+      "method": "POST",
+      "requestId": "15394fdd-ce92-4b3e-a8ba-9d2ce80ee405",
+      "scopeId": "ws_f2BZsB3Tnq",
+      "scopeType": "workspace",
+      "stagingHeader": null,
+      "stagingHeaderConfigured": "us",
+      "stagingHeaderSource": "browser route override",
+      "body": {
+        "appid": "10002",
+        "query": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+        "sort": {
+          "field": "relevance"
+        },
+        "data": {
+          "app_language": "en_US"
+        },
+        "locations": [
+          "shared_with_me"
+        ]
+      }
+    },
+    "responseHeaders": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+      "access-control-allow-origin": "https://web-staging.plaud.ai",
+      "access-control-expose-headers": "",
+      "access-control-max-age": "3600",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a71ab6cf2dfbf4c4-SJC",
+      "content-encoding": "gzip",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Tue, 29 Dec 2026 18:02:09 GMT",
+      "server": "cloudflare",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "traceparent": "00-3b91629f4ad8af96b19318824de17f6f-91010bdd422cb2c0-01",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-request-id": "00-3b91629f4ad8af96b19318824de17f6f-91010bdd422cb2c0-01",
+      "x-trace-id": "3b91629f4ad8af96b19318824de17f6f"
+    },
+    "http": 200,
+    "status": 0,
+    "total": 1,
+    "pt": "12/29/2026, 10:02:09 AM PST",
+    "hits": [
+      {
+        "title": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+        "file_id": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+        "shared_file": {
+          "shared_with_me": true,
+          "route": "team",
+          "share_key": "e671d3bf-e786-46bc-a5d9-58e07b49b55f",
+          "source_workspace_id": "ws_f2BZsB3Tnq",
+          "shared_at_ms": 1798062526000,
+          "sharer_user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+          "sharer_member_id": "mem_g8nrnEshYQ",
+          "sharer_name": "qaplaud+1",
+          "access_via": [
+            "invite"
+          ]
+        }
+      }
+    ]
+  },
+  "scopedBroad": {
+    "request": {
+      "at": "2026-12-29T18:02:11.236Z",
+      "url": "https://api-test.plaud.ai/search-app/v4/search",
+      "method": "POST",
+      "requestId": "ed3725e8-45e9-4a52-8e56-99e46451b6c8",
+      "scopeId": "ws_f2BZsB3Tnq",
+      "scopeType": "workspace",
+      "stagingHeader": null,
+      "stagingHeaderConfigured": "us",
+      "stagingHeaderSource": "browser route override",
+      "body": {
+        "appid": "10002",
+        "query": "QA-20261223-1345-WD-SWM",
+        "sort": {
+          "field": "relevance"
+        },
+        "data": {
+          "app_language": "en_US"
+        },
+        "locations": [
+          "shared_with_me"
+        ]
+      }
+    },
+    "responseHeaders": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+      "access-control-allow-origin": "https://web-staging.plaud.ai",
+      "access-control-expose-headers": "",
+      "access-control-max-age": "3600",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a71ab6dc5feff4c4-SJC",
+      "content-encoding": "gzip",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Tue, 29 Dec 2026 18:02:11 GMT",
+      "server": "cloudflare",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "traceparent": "00-7fadc6a7dd054481d301fe4c5062d37e-e79281c90bb6297e-01",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-request-id": "00-7fadc6a7dd054481d301fe4c5062d37e-e79281c90bb6297e-01",
+      "x-trace-id": "7fadc6a7dd054481d301fe4c5062d37e"
+    },
+    "http": 200,
+    "status": 0,
+    "total": 3,
+    "pt": "12/29/2026, 10:02:11 AM PST",
+    "hits": [
+      {
+        "title": "QA-20261223-1345-WD-SWM-AUDIO-only",
+        "file_id": "f_01a2a4e2f4c373d8a8c2fdddb7f9f12d",
+        "shared_file": {
+          "shared_with_me": true,
+          "route": "team",
+          "share_key": "e92927e5-cbc0-41ab-99a7-dfb57548bfc0",
+          "source_workspace_id": "ws_f2BZsB3Tnq",
+          "shared_at_ms": 1798062719000,
+          "sharer_user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+          "sharer_member_id": "mem_g8nrnEshYQ",
+          "sharer_name": "qaplaud+1",
+          "access_via": [
+            "invite"
+          ]
+        }
+      },
+      {
+        "title": "QA-20261223-1345-WD-SWM-SUMMARY-only",
+        "file_id": "f_01a2a4e17a2677889bdab52a69a3d0f4",
+        "shared_file": {
+          "shared_with_me": true,
+          "route": "team",
+          "share_key": "ceb8e60e-f1ec-4d0e-b92e-9dbee69839c9",
+          "source_workspace_id": "ws_f2BZsB3Tnq",
+          "shared_at_ms": 1798062623000,
+          "sharer_user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+          "sharer_member_id": "mem_g8nrnEshYQ",
+          "sharer_name": "qaplaud+1",
+          "access_via": [
+            "invite"
+          ]
+        }
+      },
+      {
+        "title": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+        "file_id": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+        "shared_file": {
+          "shared_with_me": true,
+          "route": "team",
+          "share_key": "e671d3bf-e786-46bc-a5d9-58e07b49b55f",
+          "source_workspace_id": "ws_f2BZsB3Tnq",
+          "shared_at_ms": 1798062526000,
+          "sharer_user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+          "sharer_member_id": "mem_g8nrnEshYQ",
+          "sharer_name": "qaplaud+1",
+          "access_via": [
+            "invite"
+          ]
+        }
+      }
+    ]
+  },
+  "globalMatch": {
+    "title": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+    "file_id": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+    "shared_file": {
+      "shared_with_me": true,
+      "route": "team",
+      "share_key": "e671d3bf-e786-46bc-a5d9-58e07b49b55f",
+      "source_workspace_id": "ws_f2BZsB3Tnq",
+      "shared_at_ms": 1798062526000,
+      "sharer_user_id": "c4a76f5eb7f143bcaf92105f334e9883",
+      "sharer_member_id": "mem_g8nrnEshYQ",
+      "sharer_name": "qaplaud+1",
+      "access_via": [
+        "invite"
+      ]
+    }
+  },
+  "globalOpen": {
+    "url": "https://web-staging.plaud.ai/shared/e671d3bf-e786-46bc-a5d9-58e07b49b55f?source_workspace_id=ws_f2BZsB3Tnq",
+    "contentUrl": "https://web-staging.plaud.ai/shared/e671d3bf-e786-46bc-a5d9-58e07b49b55f?source_workspace_id=ws_f2BZsB3Tnq"
+  }
+}
