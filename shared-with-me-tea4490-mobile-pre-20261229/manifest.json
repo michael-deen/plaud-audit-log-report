@@ -1,0 +1,107 @@
+{
+  "reportUrl": "https://michael-deen.github.io/plaud-audit-log-report/shared-with-me-tea4490-mobile-pre-20261229/",
+  "counts": {
+    "PASS": 2,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "environment": "pre-prod / staging US",
+  "web": "https://web-staging.plaud.ai",
+  "backend": "api-test.plaud.ai",
+  "branch": "chore/abdullah/qa-shared-with-me-main",
+  "iosSHA": "14ebbc3d3c46be9303d8f3d3e05031d9f8afcad2",
+  "androidSHA": "97d99fdc51634f64674b79eef46203ecbc09e846",
+  "fixture": {
+    "file": {
+      "name": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+      "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+      "readOnly": true
+    },
+    "project": {
+      "name": "QA-20261229-1446-SW-MOVE-PROJECT",
+      "id": "n_01a2c3fc16cb7b1bafdc182184c8c350",
+      "members": [
+        {
+          "text": "michael.deen Workspace admin Manager",
+          "role": "Manager",
+          "locked": true,
+          "hasRoleMenu": false
+        },
+        {
+          "text": "Q qaplaud Workspace admin Manager",
+          "role": "Manager",
+          "locked": true,
+          "hasRoleMenu": false
+        },
+        {
+          "text": "Q qaplaud+1 (you) Workspace admin Manager",
+          "role": "Manager",
+          "locked": true,
+          "hasRoleMenu": false
+        },
+        {
+          "text": "Q qaplaud+9 Workspace admin Manager",
+          "role": "Manager",
+          "locked": true,
+          "hasRoleMenu": false
+        },
+        {
+          "text": "S Sreeni Koppolu Workspace admin Manager",
+          "role": "Manager",
+          "locked": true,
+          "hasRoleMenu": false
+        },
+        {
+          "text": "S sreeni.koppolu+stgv4_012 Workspace admin Manager",
+          "role": "Manager",
+          "locked": true,
+          "hasRoleMenu": false
+        }
+      ]
+    },
+    "outsideRecipient": {
+      "handle": "qaplaud+5",
+      "userId": "d9a9f35854624b56bcb87d4eb1af134c",
+      "memberId": "mem_gPTWkULYze"
+    },
+    "workspaceId": "ws_f2BZsB3Tnq",
+    "mutations": "Both native moves will be canceled"
+  },
+  "verdicts": [
+    {
+      "id": "TEA-4490",
+      "platform": "ios",
+      "verdict": "PASS",
+      "environment": "pre-prod US",
+      "backend": "api-test.plaud.ai",
+      "fileTitle": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+      "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+      "project": "QA-20261229-1446-SW-MOVE-PROJECT",
+      "reason": "With Keep a copy in My files off, the confirmation shows the access-loss warning naming the destination Project. Move canceled.",
+      "at": "2026-12-29T22:51:05Z",
+      "evidence": [
+        "shots/ios-move-copy-off.png",
+        "ios-capture/repro.mp4"
+      ]
+    },
+    {
+      "id": "TEA-4490",
+      "platform": "android",
+      "verdict": "PASS",
+      "environment": "pre-prod US",
+      "backend": "api-test.plaud.ai",
+      "fileTitle": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+      "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+      "project": "QA-20261229-1446-SW-MOVE-PROJECT",
+      "reason": "With Keep a copy in My files off, the confirmation shows the access-loss warning naming the destination Project. Move canceled.",
+      "at": "2026-12-29T22:54:02Z",
+      "evidence": [
+        "shots/android-move-copy-off.png",
+        "android-capture/repro.mp4"
+      ]
+    }
+  ],
+  "cleanup": "Both move confirmations and destination pickers canceled; existing recording stays in My files. Bridges stopped and leases released. Retained QA Project belongs to the coordinated web run.",
+  "captureNotes": "Native MobAI captured frames, playback normalized to 400 ms per frame; iOS 2 frames, Android 4 frames.",
+  "sourceComment": "https://linear.app/plaud/issue/TEA-4490#comment-248b2876"
+}

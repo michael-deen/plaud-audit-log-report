@@ -1,0 +1,85 @@
+{
+ "at": "2026-12-29T22:46:44.772Z",
+ "checks": [
+  {
+   "check": "web host",
+   "lvl": "ok",
+   "detail": "https://web-staging.plaud.ai answers 200"
+  },
+  {
+   "check": "harness Chrome",
+   "lvl": "warn",
+   "detail": "WD_CDP_URL=off: a launched Chrome may meet the Cloudflare check"
+  },
+  {
+   "check": "account OWNER",
+   "lvl": "ok",
+   "detail": "Owner (QA Test Workspace): qa-test-us-cki2dkbh; password from .env.wd.local (MEMBER_A)"
+  },
+  {
+   "check": "account RECIP",
+   "lvl": "ok",
+   "detail": "Recipient (QA Test Workspace): qa-test-us-uhv91x3x; password from .env.wd.local (MEMBER_B)"
+  },
+  {
+   "check": "account RECIP2",
+   "lvl": "ok",
+   "detail": "Recipient 2 (QA Test Workspace): qa-test-us-itpwp1bv; password from .env.wd.local (ADMIN_C)"
+  },
+  {
+   "check": "account EXT",
+   "lvl": "ok",
+   "detail": "Outside recipient (clean workspace): qa-test-us-1cuzu5v6; password from .env.wd.local (WSM)"
+  },
+  {
+   "check": "account PERSONAL",
+   "lvl": "ok",
+   "detail": "Personal-workspace user: qa-test-us-avzaf4ma; password in .env.sw.local"
+  },
+  {
+   "check": "account M_OWNER",
+   "lvl": "ok",
+   "detail": "Owner (QA Test Workspace 2): qaplaud+2; password from .env.wd.local (ADMIN_A)"
+  },
+  {
+   "check": "account M_RECIP",
+   "lvl": "ok",
+   "detail": "Recipient (QA Test Workspace 2): qaplaud+5; password in .env.sw.local"
+  },
+  {
+   "check": "account M_RECIP2",
+   "lvl": "ok",
+   "detail": "Recipient 2 (QA Test Workspace 2): qa-test-us-lgq8q1dg; password in .env.sw.local"
+  },
+  {
+   "check": "account M_EXT",
+   "lvl": "ok",
+   "detail": "Outside recipient (QA Test Workspace, receives from Workspace 2): qa-test-us-h8nd3hx2; password from .env.wd.local (ADMIN_B)"
+  },
+  {
+   "check": "other SW runs",
+   "lvl": "warn",
+   "detail": "live QA processes: smoke.ts (pid 68074), smoke.ts (pid 68088); use separate accounts/workspaces before mutations"
+  },
+  {
+   "check": "SW recipe state",
+   "lvl": "warn",
+   "detail": "search-shared (QA-20261222-1305, web lane) is not restored: QA-20261222-1305-SW-PR1 pricing review. Undo: npm run sw:recipe -- restore"
+  },
+  {
+   "check": "iOS simulator",
+   "lvl": "ok",
+   "detail": "QA TEA-4319 iPhone (66FC773E-A46C-439E-A254-4235BCD58E91) booted; ai.plaud.ios.plaud 4.9.101 (910); Device Hub window \"QA TEA-4319 iPhone\" open"
+  },
+  {
+   "check": "Android",
+   "lvl": "ok",
+   "detail": "emulator-5562: ai.plaud.android.plaud 4.9.101 (1270); MobAI 4.4.1 lists it, bridge off, slot held by QA TEA-4319 iPhone. Next run uses mobai: SW_ANDROID_DRIVER=mobai"
+  },
+  {
+   "check": "accounts",
+   "lvl": "ok",
+   "detail": "sign-ins skipped (add --accounts to sign in every account and read the recipients' lists for leftovers)"
+  }
+ ]
+}
