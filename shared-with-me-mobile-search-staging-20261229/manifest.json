@@ -1,0 +1,114 @@
+{
+  "reportUrl": "https://michael-deen.github.io/plaud-audit-log-report/shared-with-me-mobile-search-staging-20261229/",
+  "environment": "staging US",
+  "web": "https://web-staging.plaud.ai",
+  "api": "api-test.plaud.ai",
+  "branch": "chore/abdullah/qa-shared-with-me-main",
+  "counts": {
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NEEDS-INFO": 0
+  },
+  "fixture": {
+    "environment": "staging US",
+    "host": "api-test.plaud.ai",
+    "workspaceId": "ws_f2BZsB3Tnq",
+    "recipientUserId": "d9a9f35854624b56bcb87d4eb1af134c",
+    "recipientMemberId": "mem_gPTWkULYze",
+    "recipientHandle": "qaplaud+5",
+    "title": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+    "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+    "shareKey": "e671d3bf-e786-46bc-a5d9-58e07b49b55f",
+    "createdOn4": true
+  },
+  "noMutations": true,
+  "completedAt": "2026-12-29T18:08:32.685215+00:00",
+  "doctor": "doctor.json",
+  "cases": [
+    {
+      "id": "TEA-4334",
+      "platform": "ios",
+      "verdict": "PASS",
+      "reason": "Exact title returns only the expected shared recording; common prefix returns AUDIO-only, SUMMARY-only and FULL, all Shared by qaplaud+1. Own/Team files excluded.",
+      "environment": "staging US",
+      "backend": "api-test.plaud.ai",
+      "recipient": "qaplaud+5",
+      "recipientUserId": "d9a9f35854624b56bcb87d4eb1af134c",
+      "workspaceId": "ws_f2BZsB3Tnq",
+      "fileTitle": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+      "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+      "sourceSHA": "14ebbc3d3c46be9303d8f3d3e05031d9f8afcad2",
+      "testWindowStartUTC": {
+        "current_time": "2026-12-29 18:05:13 UTC"
+      },
+      "evidence": [
+        "shots/ios-staging-scope-prefix.png"
+      ]
+    },
+    {
+      "id": "TEA-4336",
+      "platform": "ios",
+      "verdict": "PASS",
+      "reason": "Unfiltered exact-title search includes the shared recording with Shared by qaplaud+1; opening it shows the correct shared page and summary.",
+      "environment": "staging US",
+      "backend": "api-test.plaud.ai",
+      "recipient": "qaplaud+5",
+      "recipientUserId": "d9a9f35854624b56bcb87d4eb1af134c",
+      "workspaceId": "ws_f2BZsB3Tnq",
+      "fileTitle": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+      "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+      "sourceSHA": "14ebbc3d3c46be9303d8f3d3e05031d9f8afcad2",
+      "testWindowStartUTC": {
+        "current_time": "2026-12-29 18:04:12 UTC"
+      },
+      "evidence": [
+        "shots/ios-staging-global.png",
+        "shots/ios-staging-global-open.png"
+      ]
+    },
+    {
+      "id": "TEA-4334",
+      "platform": "android",
+      "verdict": "PASS",
+      "reason": "Exact title returns only the expected shared recording; common prefix returns AUDIO-only, SUMMARY-only and FULL, all Shared by qaplaud+1. Own/Team files excluded.",
+      "environment": "staging US",
+      "backend": "api-test.plaud.ai",
+      "recipient": "qaplaud+5",
+      "recipientUserId": "d9a9f35854624b56bcb87d4eb1af134c",
+      "workspaceId": "ws_f2BZsB3Tnq",
+      "fileTitle": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+      "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+      "sourceSHA": "97d99fdc51634f64674b79eef46203ecbc09e846",
+      "testWindowStartUTC": {
+        "current_time": "2026-12-29 18:06:51 UTC"
+      },
+      "evidence": [
+        "shots/android-staging-scope-prefix.png"
+      ]
+    },
+    {
+      "id": "TEA-4336",
+      "platform": "android",
+      "verdict": "PASS",
+      "reason": "Unfiltered exact-title search includes the shared recording with Shared by qaplaud+1; opening it shows the correct shared page and summary.",
+      "environment": "staging US",
+      "backend": "api-test.plaud.ai",
+      "recipient": "qaplaud+5",
+      "recipientUserId": "d9a9f35854624b56bcb87d4eb1af134c",
+      "workspaceId": "ws_f2BZsB3Tnq",
+      "fileTitle": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+      "fileId": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+      "sourceSHA": "97d99fdc51634f64674b79eef46203ecbc09e846",
+      "testWindowStartUTC": {
+        "current_time": "2026-12-29 18:01:51 UTC"
+      },
+      "evidence": [
+        "shots/android-staging-global-final.png",
+        "shots/android-staging-global-open.png"
+      ]
+    }
+  ],
+  "productionComparison": "Earlier production prerequisite checks are separate and do not clear production. Received list returned 40400 and Shared with me Location was unavailable.",
+  "nativeTraceLimit": "Native screenshots, UI trees and query time windows recorded. Native request IDs and internal gsearch upstream were not captured; no backend root cause inferred."
+}
