@@ -1,4 +1,4 @@
-# [Web] Team Skills : An incomplete security check is shown as a community-guidelines violation
+# [Web] [Team Skills] : An incomplete security check is shown as a community-guidelines violation
 
 ## Summary
 When Plaud cannot finish a skill’s security check, View reason tells the user the skill was rejected because it did not meet community guidelines. The same dialog then says “Screening couldn’t complete.” This wrongly describes a failed check as a rules violation.
@@ -28,3 +28,7 @@ Reproduced with the member’s repaired skill and the admin’s Auto-assign subm
 [Regression report](https://michael-deen.github.io/plaud-audit-log-report/team-skills-dev-20261229/)
 
 [Linear issue TEA-4497](https://linear.app/plaud/issue/TEA-4497) · Parent: TEA-4459 · Status: Planning
+
+The supplied S-ok and S-wd samples also could not finish the security check. The fixed S-fix-prime ZIP showed the same error on December 29, 2026, at 2:29:32 PM PST; the Version 2 recap sample did too at 2:29:43 PM PST. Both were submitted as new QA skills in Workspace F.
+
+[Video: reopen the failed fixed sample and view its reason](https://michael-deen.github.io/plaud-audit-log-report/team-skills-dev-20261229/fixed-sample-security-check.mp4)

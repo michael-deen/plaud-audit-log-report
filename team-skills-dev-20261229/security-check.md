@@ -1,4 +1,4 @@
-# [Web] Team Skills : Security checks fail and stop safe skills from publishing
+# [Web] [Team Skills] : Security checks fail and stop skills from publishing
 
 ## Summary
 Safe QA skills submitted by the member and admin accounts could not finish the security check. They ended with “Screening couldn’t complete. Please try publishing again” and were not published. This also happened after repairing a rejected script and when the admin enabled Auto-assign.
@@ -35,3 +35,7 @@ Confirmed in TS-004, TS-009 and TS-027. In TS-009, the saved script was checked 
 [Regression report](https://michael-deen.github.io/plaud-audit-log-report/team-skills-dev-20261229/)
 
 [Linear issue TEA-4496](https://linear.app/plaud/issue/TEA-4496) · Parent: TEA-4459 · Status: Planning
+
+The supplied S-ok and S-wd samples also could not finish the security check. The fixed S-fix-prime ZIP showed the same error on December 29, 2026, at 2:29:32 PM PST; the Version 2 recap sample did too at 2:29:43 PM PST. Both were submitted as new QA skills in Workspace F.
+
+[Video: reopen the failed fixed sample and view its reason](https://michael-deen.github.io/plaud-audit-log-report/team-skills-dev-20261229/fixed-sample-security-check.mp4)
