@@ -18,6 +18,8 @@ When Plaud cannot finish a skill’s security check, View reason tells the user 
 ## Expected
 The dialog says the check could not finish and asks the user to try publishing again. It does not say the skill violated community guidelines.
 
+Documented requirement: [TEA-3446 — What to build, item 2, and Acceptance](https://linear.app/plaud/issue/TEA-3446/fe-show-automated-screening-results-on-the-authors-team-skill-page) says an unfinished scan is not a violation. It must ask the author to publish again and must not use review-failed wording.
+
 ## Actual
 The dialog is titled “Submission rejected” and says the submission did not meet community guidelines. Under that explanation, it quotes “Screening couldn’t complete. Please try publishing again.” The banner and notification email describe an incomplete check, not a confirmed violation.
 
