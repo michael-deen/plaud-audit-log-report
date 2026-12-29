@@ -1,0 +1,81 @@
+{
+  "environment": "production",
+  "host": "https://web.plaud.ai",
+  "backend": "api.plaud.ai",
+  "recipient": {
+    "role": "STAGE_RECIP",
+    "email": "qaplaud+5@gmail.com",
+    "user_id": "d9a9f35854624b56bcb87d4eb1af134c",
+    "workspace_id": "ws_f2BZsB3Tnq",
+    "member_id": "mem_gPTWkULYze",
+    "version": "4.0 UI",
+    "cacheReused": true
+  },
+  "fixture": {
+    "name": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+    "file_id": "f_01a2a4e001857a8dbbcfb73ce6a426ef",
+    "share_key": "e671d3bf-e786-46bc-a5d9-58e07b49b55f",
+    "created_at": "2026-12-23T21:48:46Z"
+  },
+  "global": {
+    "verdict": "BLOCKED",
+    "request": {
+      "at": "2026-12-29T17:54:09.956Z",
+      "url": "https://api.plaud.ai/search-app/v4/search",
+      "method": "POST",
+      "requestId": "f2bde791-632e-4707-a953-0e5cb6691609",
+      "scopeId": "ws_f2BZsB3Tnq",
+      "scopeType": "workspace",
+      "stagingHeader": null,
+      "body": {
+        "appid": "10002",
+        "query": "QA-20261223-1345-WD-SWM-FULL-pricing-review",
+        "sort": {
+          "field": "relevance"
+        },
+        "data": {
+          "app_language": "en_US"
+        },
+        "search_trace_id": "51d7a938aa0b3bf90ec5db35ed2cf314",
+        "search_session_id": "90720a0e-e534-4bf1-9fc4-026bccb601de"
+      }
+    },
+    "responseHeaders": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+      "access-control-allow-origin": "https://web.plaud.ai",
+      "access-control-expose-headers": "",
+      "access-control-max-age": "3600",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a71aab1c5ce3e8d8-SJC",
+      "content-encoding": "gzip",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Tue, 29 Dec 2026 17:54:10 GMT",
+      "server": "cloudflare",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "traceparent": "00-51d7a938aa0b3bf90ec5db35ed2cf314-be630bf4fc14bd4a-01",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "x-request-id": "00-51d7a938aa0b3bf90ec5db35ed2cf314-be630bf4fc14bd4a-01",
+      "x-trace-id": "51d7a938aa0b3bf90ec5db35ed2cf314"
+    },
+    "http": 200,
+    "status": 0,
+    "total": 17,
+    "sharedHits": 0,
+    "pt": "12/29/2026, 9:54:10 AM PST"
+  },
+  "receivedList": {
+    "clientRequestObserved": false,
+    "url": "https://web.plaud.ai/shared",
+    "api": {
+      "status": 40400,
+      "msg": "Share not found"
+    }
+  },
+  "scopedControls": {
+    "sharedLocationVisible": 0,
+    "chips": "Folder\nType\nSpeaker\nDate range"
+  }
+}
