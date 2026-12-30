@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Skills — TEA-4496 Fix Regression</title>
+<style>/* VOICE: clinical QA memo, conclusion first
+   IDEA: a test log sheet
+   PICTURE: the verdict tally row
+   COLOUR and TYPE: black on white; red for FAIL, amber for BLOCKED, purple for NEEDS-INFO; IBM Plex Sans
+   LAYOUT: single column, tables stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b5f66,#a4a8ae);--ln:light-dark(#e3e4e6,#2c2e31);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1d1b);--amb:light-dark(#8a5a00,#ffcc80);--ambbg:light-dark(#fff4e0,#3a2a10);--grn:light-dark(#1e6b34,#8ad6a0);--grnbg:light-dark(#e8f5ec,#16301f);--gr:light-dark(#f4f5f6,#1c1e20);--pur:light-dark(#5b3fb5,#c3b2ff);--purbg:light-dark(#ece6fb,#2a2342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1150px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;margin:34px 0 10px}h3{font-size:17px;margin:20px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:75ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:22px 0 0}.meta div{background:var(--bg);padding:10px 14px;min-width:0}.meta dt{font:500 11px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.meta dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.count{display:flex;align-items:baseline;gap:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 14px}.count b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 11px/1 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.05em;padding:5px 8px;border-radius:999px;white-space:nowrap}.pill.p{background:var(--grnbg);color:var(--grn)}.pill.f{background:var(--redbg);color:var(--red)}.pill.b{background:var(--ambbg);color:var(--amb)}.pill.i{background:var(--purbg);color:var(--pur)}.pill.n{background:var(--gr);color:var(--mut)}
+.eyebrow{margin:0 0 6px;color:var(--mut);font:600 13px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.lead{border-left:4px solid var(--ink);padding:12px 18px;margin:18px 0;background:var(--gr)}.lead ul{margin:8px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--ln);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600}td:first-child{white-space:nowrap}
+.v{font-size:12px;font-weight:600;padding:2px 6px;white-space:nowrap}.v.f{background:var(--redbg);color:var(--red)}.v.i{background:var(--purbg);color:var(--pur)}.v.p{background:var(--grnbg);color:var(--grn)}.v.b{background:var(--ambbg);color:var(--amb)}.v.n{background:var(--gr);color:var(--mut)}
+.tk{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--red)}.tk.none{color:var(--mut)}a.tki{color:inherit}
+code{overflow-wrap:anywhere;font-size:14px}.scroll{overflow-x:auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.draft{border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:14px 0}
+.draft h3{margin:0 0 4px}.draft h4{font-size:15px;margin:14px 0 4px}
+.draft ol,.draft ul{margin:4px 0;padding-left:22px}.draft p{margin:4px 0}
+</style>
+</head>
+<body>
+<!-- Approved run/smoke/regression layout. Populate fresh data; escape text placeholders.
+     scope_text begins with the actual run host/backend, environment and region/lane; separate comparison
+     runs explicitly. Plans say planned targets. The report hosting URL is not the run target.
+     *_html slots contain generated report markup. Never publish unresolved placeholders.
+     Personal overrides belong in a requester-owned copy, not in this shared template. -->
+<main class="band">
+<p class="eyebrow">Fix regression · December 30, 2026</p>
+<h1>Team Skills — TEA-4496 Fix Regression</h1>
+<p class="lede">Dev/test: web.theplaud.com / api.staging.theplaud.com, Workspace F (ws_jsgCIGHHoY), US. US staging: web-staging.plaud.ai / api-test.plaud.ai, QA Team Workspace (ws_f2BZsB3Tnq). Targets scored separately.</p>
+<dl class="meta">
+<div><dt>Build</dt><dd>Web builds; exact build IDs not recorded. Gemini 3.5 Flash deployment reported in TEA-4496.</dd></div>
+<div><dt>Backend</dt><dd>api.staging.theplaud.com (dev) · api-test.plaud.ai (US staging)</dd></div>
+<div><dt>Browser / device</dt><dd>Playwright 1.62.1 · Chrome 159.0.8154.113</dd></div>
+<div><dt>Accounts</dt><dd>Existing admin and member accounts in each target</dd></div>
+<div><dt>Workspace</dt><dd>Workspace F (dev) · QA Team Workspace (US staging)</dd></div>
+<div><dt>Run / cases</dt><dd>6 focused publication-path checks</dd></div>
+</dl>
+<div class="counts" aria-label="Verdict counts">
+<div class="count"><b>5</b><span class="pill p">PASS</span></div>
+<div class="count"><b>0</b><span class="pill f">FAIL</span></div>
+<div class="count"><b>1</b><span class="pill b">BLOCKED</span></div>
+<div class="count"><b>0</b><span class="pill i">NEEDS-INFO</span></div>
+</div>
+<nav class="toc">
+<a href="#time">How long it took</a><a href="#bugs">Bugs</a><a href="#blocked">Coverage gaps</a>
+<a href="#cases">All cases</a><a href="#accounts">Test accounts</a><a href="#cleanup">Cleanup</a><a href="#sources">Sources</a>
+</nav>
+<div class="lead"><b>Original dev issue verified fixed; staging resubmission blocked</b><p><strong>Dev: 3 PASS / 0 FAIL / 0 BLOCKED.</strong> First publication, resubmission after a destructive command was removed, and Admin Auto-assign all passed in the original Workspace F. The “Screening couldn’t complete” error did not reproduce.</p><p><strong>US staging: 2 PASS / 0 FAIL / 1 BLOCKED.</strong> First publication and Auto-assign passed. The repaired script was saved and verified, but the publish control stayed disabled, so screening for that resubmission could not be restarted.</p><p>Eddie’s TEA-4496 comment reports the Team Skills model switch to Gemini 3.5 Flash complete in US staging. This report verifies the publication behavior; it does not independently read the private model configuration.</p><p><a href="https://linear.app/plaud/issue/TEA-4496">TEA-4496</a> · <a href="https://michael-deen.github.io/plaud-audit-log-report/team-skills-dev-20261229/">Original dev regression</a> · <a href="https://michael-deen.github.io/plaud-audit-log-report/team-skills-production-20261229/">December 29 production comparison</a></p></div>
+<p class="mut">GPT-6 (exact model ID not recorded), Codex CLI 0.180.0, Playwright with Chrome.</p>
+<h2 id="time">How long it took</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Platform / cases</th><th>Start</th><th>End</th><th>Duration</th><th>Model</th></tr></thead><tbody><tr><td>dev · final checks</td><td>TEA-4496 · 3 publication paths</td><td>December 30, 2026, 10:09:45 AM PST</td><td>December 30, 2026, 10:16:12 AM PST</td><td>6.5 minutes</td><td>GPT-6 · Codex CLI 0.180.0</td></tr><tr><td>staging · final checks</td><td>TEA-4496 · 3 publication paths</td><td>December 30, 2026, 10:08:55 AM PST</td><td>December 30, 2026, 10:18:39 AM PST</td><td>9.7 minutes</td><td>GPT-6 · Codex CLI 0.180.0</td></tr></tbody></table></div>
+<p class="mut">Target intervals overlap and must not be added together. Times include setup, review waits and controller recovery; active time was not measured. Initial staging imports rejected for oversized fixture names were replaced and are not counted as product failures. Member videos combine the initial and follow-up captures.</p>
+<h2 id="bugs">Bugs</h2>
+<article><h3>DEV-01 · First publication</h3><p>PASS · qa-20261230-1009-d-f</p><p><a href="dev/DEV-01-published.png">Published</a></p></article><article><h3>DEV-02 · Reject destructive script, repair it, and resubmit</h3><p>PASS · qa-20261230-1009-d-r</p><p><a href="dev/DEV-02-published.png">Published</a></p><p><a href="dev/DEV-02-reason.png">Original rule rejection</a></p><p><a href="dev/DEV-02-fixed-script.png">Fixed Script</a></p><p>Original rejection: Submission rejected
+
+This submission was rejected because it doesn&#x27;t meet our community guidelines. Details from the review:
+“Dangerous execution. Dangerous command (sudo, access to home, SSH or system folders, or rm -rf outside the skill&#x27;s folder) — s-fix/scripts/cleanup.sh:5. Fix: Remove the command, or limit it to files inside the skill&#x27;s own working folder.”
+
+Revise
+Close</p></article><article><h3>DEV-03 · Admin Auto-assign and member Workspace default</h3><p>PASS · qa-20261230-1009-d-a</p><p><a href="dev/DEV-03-published.png">Published</a></p><p><a href="dev/DEV-03-member-default.png">Member Default</a></p></article><article><h3>STAGING-01 · First publication</h3><p>PASS · qa-20261230-1008-s-f</p><p><a href="staging/STAGING-01-published.png">Published</a></p></article><article><h3>STAGING-02 · Reject destructive script, repair it, and resubmit</h3><p>BLOCKED · qa-20261230-1008-s-r</p><p><a href="staging/STAGING-02-reason.png">Original rule rejection</a></p><p><a href="staging/STAGING-02-fixed-script.png">Fixed Script</a></p><p><a href="staging/STAGING-02-retry-disabled.png">Retry Disabled</a></p><p>Original rejection: Submission rejected
+
+This submission was rejected because it doesn&#x27;t meet our community guidelines. Details from the review:
+“Dangerous execution. Dangerous command (sudo, access to home, SSH or system folders, or rm -rf outside the skill&#x27;s folder) — s-fix/scripts/cleanup.sh:5. Fix: Remove the command, or limit it to files inside the skill&#x27;s own working folder.”
+
+Revise
+Close</p><p>Verified December 30, 2026, 10:18:37 AM PST. Control label: Published; disabled: true. The saved script matches the supplied fixed sample.</p></article><article><h3>STAGING-03 · Admin Auto-assign and member Workspace default</h3><p>PASS · qa-20261230-1008-s-a</p><p><a href="staging/STAGING-03-published.png">Published</a></p><p><a href="staging/STAGING-03-member-default.png">Member Default</a></p></article><article><h3>Dev admin video</h3><video controls preload="metadata" style="max-width:100%" src="dev/admin-retest.mp4"></video></article><article><h3>Dev member video</h3><video controls preload="metadata" style="max-width:100%" src="dev/member-retest.mp4"></video></article><article><h3>Staging admin video</h3><video controls preload="metadata" style="max-width:100%" src="staging/admin-retest.mp4"></video></article><article><h3>Staging member video</h3><video controls preload="metadata" style="max-width:100%" src="staging/member-retest.mp4"></video></article>
+<h2 id="blocked">Blocked and not run</h2>
+<p>The original dev publication failure was cleared by these three focused paths. The US staging repaired submission remains blocked by its disabled publish control. This issue retest does not automatically score every step of the December 29 full Skills suite or verify TEA-4497’s error-specific wording.</p>
+<h2 id="cases">All cases</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Check</th><th>Verdict</th><th>What was seen</th></tr></thead><tbody><tr><td><a href="https://linear.app/plaud/issue/TEA-4496">DEV-01</a></td><td>dev · First publication</td><td>PASS</td><td></td></tr><tr><td><a href="https://linear.app/plaud/issue/TEA-4496">DEV-02</a></td><td>dev · Reject destructive script, repair it, and resubmit</td><td>PASS</td><td></td></tr><tr><td><a href="https://linear.app/plaud/issue/TEA-4496">DEV-03</a></td><td>dev · Admin Auto-assign and member Workspace default</td><td>PASS</td><td></td></tr><tr><td><a href="https://linear.app/plaud/issue/TEA-4496">STAGING-01</a></td><td>staging · First publication</td><td>PASS</td><td></td></tr><tr><td><a href="https://linear.app/plaud/issue/TEA-4496">STAGING-02</a></td><td>staging · Reject destructive script, repair it, and resubmit</td><td>BLOCKED</td><td>The repaired script was saved and checked after reopening it, but the publish control stayed disabled in US staging. I could not restart screening for this submission. Issue: <a href="https://linear.app/plaud/issue/TEA-4496">https://linear.app/plaud/issue/TEA-4496</a></td></tr><tr><td><a href="https://linear.app/plaud/issue/TEA-4496">STAGING-03</a></td><td>staging · Admin Auto-assign and member Workspace default</td><td>PASS</td><td></td></tr></tbody></table></div>
+<h2 id="env">Environment notes</h2>
+<p>Each target ran a live preflight for identity, workspace, Skills UI and Skill access. Other environment hosts were blocked. US staging used x-pld-stg: us. No workspace policy, existing default, chat task or recording generation was changed.</p>
+<h2 id="accounts">Test accounts</h2>
+<p class="mut">Existing accounts from the Plaud Team Release-Status Agent. Credentials, browser state and full inbox content are excluded.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Handle</th><th>Version</th><th>Env / region</th><th>Account ID</th><th>User ID</th><th>Member ID</th><th>Workspace ID</th><th>Created or existing</th></tr></thead><tbody><tr><td>admin</td><td>qa-test-us-cwj0ty2o</td><td>4.0 UI</td><td>dev / US</td><td>not recorded</td><td>6024491e8bb34801aa27c7dcb6a15ef3</td><td>mem_jsgCIGHHoZ</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr><tr><td>member</td><td>qa-test-us-eh3aq6c9</td><td>4.0 UI</td><td>dev / US</td><td>not recorded</td><td>638023b8afe34abea464e118e36a790f</td><td>mem_jsgDIexm2k</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr><tr><td>admin</td><td>qaplaud+1</td><td>4.0 UI</td><td>staging / US</td><td>not recorded</td><td>c4a76f5eb7f143bcaf92105f334e9883</td><td>mem_g8nrnEshYQ</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr><tr><td>member</td><td>qaplaud+5</td><td>4.0 UI</td><td>staging / US</td><td>not recorded</td><td>d9a9f35854624b56bcb87d4eb1af134c</td><td>mem_gPTWkULYze</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr></tbody></table></div>
+<h2 id="cleanup">Cleanup</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>What was done</th><th>Checked by</th></tr></thead><tbody><tr><td>All run-owned fixtures</td><td>Report delivered before cleanup</td><td>Cleanup pending; ledger includes initial setup fixtures</td></tr></tbody></table></div>
+<p>Only the recorded qa-date-time fixture names are removed. No Delete all is used.</p>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="https://linear.app/plaud/issue/TEA-4496#comment-5ba73034">Eddie: US staging model switch complete</a></li><li><a href="https://linear.app/plaud/issue/TEA-4496#comment-6056c7a4">Harold: provider configuration and recommended validation</a></li><li>Original TS-004, TS-009 and TS-027 publication-failure steps; user-supplied S-ok, S-fix/fixed and S-wd samples.</li></ul>
+<p class="mut">Fresh December 30 evidence. Historical full-regression results were not rescored.</p>
+</main>
+<script>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]||""));});</script>
+</body>
+</html>
