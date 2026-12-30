@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaud Web Team Skills Regression — TEA-4497</title>
+<style>/* VOICE: clinical QA memo, conclusion first
+   IDEA: a test log sheet
+   PICTURE: the verdict tally row
+   COLOUR and TYPE: black on white; red for FAIL, amber for BLOCKED, purple for NEEDS-INFO; IBM Plex Sans
+   LAYOUT: single column, tables stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b5f66,#a4a8ae);--ln:light-dark(#e3e4e6,#2c2e31);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1d1b);--amb:light-dark(#8a5a00,#ffcc80);--ambbg:light-dark(#fff4e0,#3a2a10);--grn:light-dark(#1e6b34,#8ad6a0);--grnbg:light-dark(#e8f5ec,#16301f);--gr:light-dark(#f4f5f6,#1c1e20);--pur:light-dark(#5b3fb5,#c3b2ff);--purbg:light-dark(#ece6fb,#2a2342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1150px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;margin:34px 0 10px}h3{font-size:17px;margin:20px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:75ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:22px 0 0}.meta div{background:var(--bg);padding:10px 14px;min-width:0}.meta dt{font:500 11px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.meta dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.count{display:flex;align-items:baseline;gap:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 14px}.count b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 11px/1 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.05em;padding:5px 8px;border-radius:999px;white-space:nowrap}.pill.p{background:var(--grnbg);color:var(--grn)}.pill.f{background:var(--redbg);color:var(--red)}.pill.b{background:var(--ambbg);color:var(--amb)}.pill.i{background:var(--purbg);color:var(--pur)}.pill.n{background:var(--gr);color:var(--mut)}
+.eyebrow{margin:0 0 6px;color:var(--mut);font:600 13px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.lead{border-left:4px solid var(--ink);padding:12px 18px;margin:18px 0;background:var(--gr)}.lead ul{margin:8px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--ln);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600}td:first-child{white-space:nowrap}
+.v{font-size:12px;font-weight:600;padding:2px 6px;white-space:nowrap}.v.f{background:var(--redbg);color:var(--red)}.v.i{background:var(--purbg);color:var(--pur)}.v.p{background:var(--grnbg);color:var(--grn)}.v.b{background:var(--ambbg);color:var(--amb)}.v.n{background:var(--gr);color:var(--mut)}
+.tk{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--red)}.tk.none{color:var(--mut)}a.tki{color:inherit}
+code{overflow-wrap:anywhere;font-size:14px}.scroll{overflow-x:auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.draft{border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:14px 0}
+.draft h3{margin:0 0 4px}.draft h4{font-size:15px;margin:14px 0 4px}
+.draft ol,.draft ul{margin:4px 0;padding-left:22px}.draft p{margin:4px 0}
+</style>
+</head>
+<body>
+<!-- Approved run/smoke/regression layout. Populate fresh data; escape text placeholders.
+     scope_text begins with the actual run host/backend, environment and region/lane; separate comparison
+     runs explicitly. Plans say planned targets. The report hosting URL is not the run target.
+     *_html slots contain generated report markup. Never publish unresolved placeholders.
+     Personal overrides belong in a requester-owned copy, not in this shared template. -->
+<main class="band">
+<p class="eyebrow">Fix regression · December 30, 2026</p>
+<h1>Plaud Web Team Skills Regression — TEA-4497</h1>
+<p class="lede">Test environment: web.theplaud.com / api.staging.theplaud.com, US. Workspace F: QA-AudioDeletion-F-Explore (ws_jsgCIGHHoY).</p>
+<dl class="meta">
+<div><dt>Build</dt><dd>Live skill detail bundle pldSkillDetailModal-ffke9x64.js contains the TEA-4497 dialog fix; PR #8585 merged to test.</dd></div>
+<div><dt>Backend</dt><dd>api.staging.theplaud.com</dd></div>
+<div><dt>Browser / device</dt><dd>Playwright 1.62.1 · Chrome 159.0.8154.113</dd></div>
+<div><dt>Accounts</dt><dd>Existing admin, member and second admin; no new accounts</dd></div>
+<div><dt>Workspace</dt><dd>Workspace F (ws_jsgCIGHHoY)</dd></div>
+<div><dt>Run / cases</dt><dd>4 engineer-requested checks: 1 PASS, 3 BLOCKED</dd></div>
+</dl>
+<div class="counts" aria-label="Verdict counts">
+<div class="count"><b>1</b><span class="pill p">PASS</span></div>
+<div class="count"><b>0</b><span class="pill f">FAIL</span></div>
+<div class="count"><b>3</b><span class="pill b">BLOCKED</span></div>
+<div class="count"><b>0</b><span class="pill i">NEEDS-INFO</span></div>
+</div>
+<nav class="toc">
+<a href="#time">How long it took</a><a href="#bugs">Bugs</a><a href="#blocked">Coverage gaps</a>
+<a href="#cases">All cases</a><a href="#accounts">Test accounts</a><a href="#cleanup">Cleanup</a><a href="#sources">Sources</a>
+</nav>
+<div class="lead"><b>Partial regression; incomplete-check fixture unavailable</b><p><strong>1 PASS / 0 FAIL / 3 BLOCKED.</strong> The supplied destructive-script skill was correctly rejected. Its reason dialog still says “Submission rejected” with a “Revise” button in both Custom skills and My contributions.</p><p>The new incomplete-check dialog code is deployed on test. Its three functional checks remain blocked because the suggested December 29 skill was removed, and all three saved accounts have no retained skill in that state. No mock was used.</p><p>As Ramya requested, the “Rejected” card label and “Skill rejected” toast are excluded from this fix regression.</p></div>
+<p class="mut">GPT-6 (exact ID not recorded) · Codex CLI 0.180.0 · Playwright 1.62.1 / Chrome 159.0.8154.113</p>
+<h2 id="time">How long it took</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Platform / cases</th><th>Start</th><th>End</th><th>Duration</th><th>Model</th></tr></thead><tbody><tr><td>QA-20261230-1032 · real rejection</td><td>TEA-4497</td><td>12/30/26ecember 30, 2026 10:32:06 AM PST</td><td>12/30/26ecember 30, 2026 10:33:07 AM PST</td><td>61.3 seconds</td><td>GPT-6 · Codex 0.180.0</td></tr></tbody></table></div>
+<p class="mut">The live rejection check took 61.3 seconds including preflight. Read-only fixture inventories and deployment inspection were separate preparation; active preparation time was not measured. Project still open: TEA-4497 is not fully verified.</p>
+<h2 id="bugs">Bugs</h2>
+<article class="draft"><h3>Real rejection: PASS</h3><p>Member skill qa-20261230-1032-d-r was rejected for the destructive command in cleanup.sh:5. Both reason dialogs retain Submission rejected and Revise.</p><p><a href="TEA4497-04-custom-reason.png">Custom skills reason screenshot</a> · <a href="TEA4497-04-reason.png">My contributions reason screenshot</a></p><video controls preload="metadata" style="max-width:100%" src="member-retest.mp4"></video></article>
+<h2 id="blocked">Blocked and not run</h2>
+<p>The suggested skill was removed during the December 29 cleanup. The three saved accounts have no retained skill whose check did not finish in Workspace F. New submissions now complete screening, so they do not provide this state.</p><p>Both new reason dialogs must be checked before Publish again because retrying starts real screening and may clear the incomplete state. A retained fixture or an explicitly approved mocked response is needed to complete those checks. Mocked UI evidence would be reported separately from live screening.</p>
+<h2 id="cases">All cases</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Check</th><th>Verdict</th><th>What was seen</th></tr></thead><tbody><tr><td>TEA4497-01</td><td>Custom skills: incomplete-check reason and Publish again button</td><td>BLOCKED</td><td>The suggested skill was removed during the December 29 cleanup. The three saved accounts have no retained skill whose check did not finish in Workspace F. New submissions now complete screening, so they do not provide this state. <a href="https://linear.app/plaud/issue/TEA-4497">TEA-4497</a></td></tr><tr><td>TEA4497-02</td><td>My contributions: incomplete-check reason and Got it button</td><td>BLOCKED</td><td>The suggested skill was removed during the December 29 cleanup. The three saved accounts have no retained skill whose check did not finish in Workspace F. New submissions now complete screening, so they do not provide this state. <a href="https://linear.app/plaud/issue/TEA-4497">TEA-4497</a></td></tr><tr><td>TEA4497-03</td><td>Publish again without editing; Submitted for review</td><td>BLOCKED</td><td>No existing incomplete-check skill is available to retry. This check needs that state before publication; a new ordinary submission does not test the same path. <a href="https://linear.app/plaud/issue/TEA-4497">TEA-4497</a></td></tr><tr><td>TEA4497-04</td><td>Real failed check retains Submission rejected and Revise</td><td>PASS</td><td></td></tr></tbody></table></div>
+<h2 id="env">Environment notes</h2>
+<p>Live preflight confirmed the accounts, Workspace F, Skills page and Skill access. No workspace policy was changed. Other environment hosts were blocked.</p>
+<h2 id="accounts">Test accounts</h2>
+<p class="mut">Three saved Workspace F accounts. The second admin was used only for read-only fixture discovery. Credentials and browser state are excluded.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Handle</th><th>Version</th><th>Env / region</th><th>Account ID</th><th>User ID</th><th>Member ID</th><th>Workspace ID</th><th>Created or existing</th></tr></thead><tbody><tr><td>admin</td><td>qa-test-us-cwj0ty2o</td><td>4.0 web</td><td>test / US</td><td>not recorded</td><td>6024491e8bb34801aa27c7dcb6a15ef3</td><td>mem_jsgCIGHHoZ</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr><tr><td>member</td><td>qa-test-us-eh3aq6c9</td><td>4.0 web</td><td>test / US</td><td>not recorded</td><td>638023b8afe34abea464e118e36a790f</td><td>mem_jsgDIexm2k</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr><tr><td>admin</td><td>qa-test-us-pfva7guc</td><td>4.0 web</td><td>test / US</td><td>not recorded</td><td>92cb85dbfa33424cb6c28f4cce72d173</td><td>mem_jsgDw0ElG0</td><td>ws_jsgCIGHHoY</td><td>Existing</td></tr></tbody></table></div>
+<h2 id="cleanup">Cleanup</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>What was done</th><th>Checked by</th></tr></thead><tbody><tr><td>qa-20261230-1032-d-r</td><td>Pending after report delivery</td><td>Only the fresh real-rejection fixture is in this cleanup ledger.</td></tr></tbody></table></div>
+<p>No Delete all. No existing skills or other workspaces were changed.</p>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="https://linear.app/plaud/issue/TEA-4497">TEA-4497 description and all three comments</a></li><li><a href="https://github.com/Plaud-AI/plaud-web/pull/8585">Web PR #8585, merged to test</a></li><li>Ramya’s December 30 test instructions supplied by Michael.</li><li>Live bundled code and the real S-fix.zip rejection; no mocked responses.</li></ul>
+<p class="mut">Issue status unchanged. This report does not establish full fix verification.</p>
+</main>
+<script>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]||""));});</script>
+</body>
+</html>
