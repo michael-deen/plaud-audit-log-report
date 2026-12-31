@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaud Team Skills — Production Failure Rechecks</title>
+<style>/* VOICE: clinical QA memo, conclusion first
+   IDEA: a test log sheet
+   PICTURE: the verdict tally row
+   COLOUR and TYPE: black on white; red for FAIL, amber for BLOCKED, purple for NEEDS-INFO; IBM Plex Sans
+   LAYOUT: single column, tables stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b5f66,#a4a8ae);--ln:light-dark(#e3e4e6,#2c2e31);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1d1b);--amb:light-dark(#8a5a00,#ffcc80);--ambbg:light-dark(#fff4e0,#3a2a10);--grn:light-dark(#1e6b34,#8ad6a0);--grnbg:light-dark(#e8f5ec,#16301f);--gr:light-dark(#f4f5f6,#1c1e20);--pur:light-dark(#5b3fb5,#c3b2ff);--purbg:light-dark(#ece6fb,#2a2342)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1150px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;margin:34px 0 10px}h3{font-size:17px;margin:20px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.lede{color:var(--mut);margin:10px 0 0;max-width:75ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:22px 0 0}.meta div{background:var(--bg);padding:10px 14px;min-width:0}.meta dt{font:500 11px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.meta dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.count{display:flex;align-items:baseline;gap:8px;border:1px solid var(--ln);border-radius:8px;padding:8px 14px}.count b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 11px/1 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.05em;padding:5px 8px;border-radius:999px;white-space:nowrap}.pill.p{background:var(--grnbg);color:var(--grn)}.pill.f{background:var(--redbg);color:var(--red)}.pill.b{background:var(--ambbg);color:var(--amb)}.pill.i{background:var(--purbg);color:var(--pur)}.pill.n{background:var(--gr);color:var(--mut)}
+.eyebrow{margin:0 0 6px;color:var(--mut);font:600 13px/1.4 ui-monospace,"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.lead{border-left:4px solid var(--ink);padding:12px 18px;margin:18px 0;background:var(--gr)}.lead ul{margin:8px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--ln);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600}td:first-child{white-space:nowrap}
+.v{font-size:12px;font-weight:600;padding:2px 6px;white-space:nowrap}.v.f{background:var(--redbg);color:var(--red)}.v.i{background:var(--purbg);color:var(--pur)}.v.p{background:var(--grnbg);color:var(--grn)}.v.b{background:var(--ambbg);color:var(--amb)}.v.n{background:var(--gr);color:var(--mut)}
+.tk{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--red)}.tk.none{color:var(--mut)}a.tki{color:inherit}
+code{overflow-wrap:anywhere;font-size:14px}.scroll{overflow-x:auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.draft{border:1px solid var(--ln);border-radius:8px;padding:14px 18px;margin:14px 0}
+.draft h3{margin:0 0 4px}.draft h4{font-size:15px;margin:14px 0 4px}
+.draft ol,.draft ul{margin:4px 0;padding-left:22px}.draft p{margin:4px 0}
+</style>
+</head>
+<body>
+<!-- Approved run/smoke/regression layout. Populate fresh data; escape text placeholders.
+     scope_text begins with the actual run host/backend, environment and region/lane; separate comparison
+     runs explicitly. Plans say planned targets. The report hosting URL is not the run target.
+     *_html slots contain generated report markup. Never publish unresolved placeholders.
+     Personal overrides belong in a requester-owned copy, not in this shared template. -->
+<main class="band">
+<p class="eyebrow">Focused web regression · December 30, 2026</p>
+<h1>Plaud Team Skills — Production Failure Rechecks</h1>
+<p class="lede">Production: web.plaud.ai / api.plaud.ai, US. QA Team Workspace (ws_f2BZsB3Tnq). Focused rechecks of the two Workspace F dev failures; production results are recorded separately.</p>
+<dl class="meta">
+<div><dt>Build</dt><dd>Live production web; exact release version not recorded</dd></div>
+<div><dt>Backend</dt><dd>api.plaud.ai</dd></div>
+<div><dt>Browser / device</dt><dd>Chrome 159.0.8154.113 / Playwright 1.62.1</dd></div>
+<div><dt>Accounts</dt><dd>Existing qaplaud+1 Admin and qaplaud+5 Member</dd></div>
+<div><dt>Workspace</dt><dd>QA Team Workspace (ws_f2BZsB3Tnq)</dd></div>
+<div><dt>Run / cases</dt><dd>TS-027 navigation during review and TS-031 success confirmation</dd></div>
+</dl>
+<div class="counts" aria-label="Verdict counts">
+<div class="count"><b>0</b><span class="pill p">PASS</span></div>
+<div class="count"><b>2</b><span class="pill f">FAIL</span></div>
+<div class="count"><b>0</b><span class="pill b">BLOCKED</span></div>
+<div class="count"><b>0</b><span class="pill i">NEEDS-INFO</span></div>
+</div>
+<nav class="toc">
+<a href="#time">How long it took</a><a href="#bugs">Bugs</a><a href="#blocked">Coverage gaps</a>
+<a href="#cases">All cases</a><a href="#accounts">Test accounts</a><a href="#cleanup">Cleanup</a><a href="#sources">Sources</a>
+</nav>
+<div class="lead"><b>Production rechecks complete</b><p><strong>0 PASS / 2 FAIL / 0 BLOCKED.</strong> Production-only results for the two confirmed dev findings. Navigation is compared with leaving the source page open through screening. Turning off is checked after a successful response with a five-second observation and repeated when the confirmation is absent.</p><p>TS-031 is a focused missing-message check with owner/member list verification; the full three-user canonical matrix was outside this run. </p><p><a href="https://michael-deen.github.io/plaud-audit-log-report/team-skills-workspace-f-retest-20261230/">Dev regression report</a> · <a href="https://www.figma.com/design/RzUlYrrsaXQq35YpxZwPjx/Skill?node-id=8594-193404">TS-031 design: Auto-assign turned off</a></p></div>
+<p class="mut">GPT-6 (exact ID unavailable) · Codex CLI 0.180.0 · NO_AI=1 for production; no chat/recording generation</p>
+<h2 id="time">How long it took</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Platform / cases</th><th>Start</th><th>End</th><th>Duration</th><th>Model</th></tr></thead><tbody><tr><td>Production failure rechecks</td><td>2 focused web checks</td><td>December 30, 2026 05:11:37 PM PST</td><td>December 30, 2026 05:14:16 PM PST</td><td>158.5 seconds</td><td>GPT-6 / Codex CLI</td></tr></tbody></table></div>
+<p class="mut">Elapsed time includes fresh browser sessions, preserved-baseline reads, review waits, comparisons and repeat attempts. The separate doctor runs before mutation. Active time was not measured.</p>
+<h2 id="bugs">Bugs</h2>
+<article class="draft"><h3>TS-027 · Auto-assign survives navigation during review</h3><p>FAIL · December 30, 2026 05:13:34 PM PST · <a href="https://linear.app/plaud/issue/TEA-3916">TEA-3916</a></p><h4>Summary</h4><p>QA Team Workspace (ws_f2BZsB3Tnq), production, December 30, 2026, 05:13:34 PM PST. The skill published, but navigating to My contributions during review stopped Auto-assign. The stay-on-page comparison became a default. https://linear.app/plaud/issue/TEA-3916</p><h4>Environment</h4><p>Production web.plaud.ai / api.plaud.ai, US, QA Team Workspace ws_f2BZsB3Tnq, existing Admin and Member.</p><h4>Steps</h4><ol><li>Admin imports a new skill and publishes with Auto-assign on.</li><li>While review is running, navigate to My contributions.</li><li>After publication, check both actors’ Workspace defaults.</li><li>Repeat if needed and compare with leaving the source page open.</li></ol><h4>Expected</h4><p>The skill remains auto-assigned after approval even when the admin changes pages.</p><h4>Actual</h4><p>QA Team Workspace (ws_f2BZsB3Tnq), production, December 30, 2026, 05:13:34 PM PST. The skill published, but navigating to My contributions during review stopped Auto-assign. The stay-on-page comparison became a default. https://linear.app/plaud/issue/TEA-3916</p><h4>Evidence</h4><a href="TS-027-admin.png">TS-027-admin.png</a><br><a href="TS-027-member.png">TS-027-member.png</a><br></article><article class="draft"><h3>TS-031 · Success confirmation after turning Auto-assign off</h3><p>FAIL · December 30, 2026 05:14:16 PM PST · <a href="https://linear.app/plaud/issue/TEA-4511">TEA-4511</a></p><h4>Summary</h4><p>QA Team Workspace (ws_f2BZsB3Tnq), production, December 30, 2026, 05:14:16 PM PST. Auto-assign turned off successfully, but the expected success message did not appear. Reproduced after a successful request and five-second observation. https://linear.app/plaud/issue/TEA-4511</p><h4>Environment</h4><p>Production web.plaud.ai / api.plaud.ai, US, QA Team Workspace ws_f2BZsB3Tnq, existing Admin and Member.</p><h4>Steps</h4><ol><li>Open the run-owned approved default as Admin.</li><li>Turn Auto-assign off and confirm Turn off.</li><li>Observe the page for five seconds after the successful request.</li><li>Check owner/member lists; restore on and repeat if no message appears.</li></ol><h4>Expected</h4><p>Show the Auto-assign turned off success message, as specified in TS-031 and Figma.</p><h4>Actual</h4><p>QA Team Workspace (ws_f2BZsB3Tnq), production, December 30, 2026, 05:14:16 PM PST. Auto-assign turned off successfully, but the expected success message did not appear. Reproduced after a successful request and five-second observation. https://linear.app/plaud/issue/TEA-4511</p><h4>Evidence</h4><a href="TS-031-admin.png">TS-031-admin.png</a><br><a href="TS-031-member.png">TS-031-member.png</a><br></article><p><a href="TS-027-admin-nav1-navigation.png">TS-027-admin-nav1-navigation</a></p><p><a href="TS-027-admin-nav1-submitted.png">TS-027-admin-nav1-submitted</a></p><p><a href="TS-027-admin-nav2-navigation.png">TS-027-admin-nav2-navigation</a></p><p><a href="TS-027-admin-nav2-submitted.png">TS-027-admin-nav2-submitted</a></p><p><a href="TS-027-admin-stay-submitted.png">TS-027-admin-stay-submitted</a></p><p><a href="TS-027-admin.png">TS-027-admin</a></p><p><a href="TS-027-member-stay-default.png">TS-027-member-stay-default</a></p><p><a href="TS-027-member.png">TS-027-member</a></p><p><a href="TS-031-admin-first-confirm-dialog.png">TS-031-admin-first-confirm-dialog</a></p><p><a href="TS-031-admin-first-no-success-message.png">TS-031-admin-first-no-success-message</a></p><p><a href="TS-031-admin-recheck-confirm-dialog.png">TS-031-admin-recheck-confirm-dialog</a></p><p><a href="TS-031-admin-recheck-no-success-message.png">TS-031-admin-recheck-no-success-message</a></p><p><a href="TS-031-admin.png">TS-031-admin</a></p><p><a href="TS-031-member.png">TS-031-member</a></p><article class="draft"><h3>admin-evidence</h3><video controls preload="metadata" style="max-width:100%" src="admin-evidence.mp4"></video></article><article class="draft"><h3>member-evidence</h3><video controls preload="metadata" style="max-width:100%" src="member-evidence.mp4"></video></article>
+<h2 id="blocked">Blocked and not run</h2>
+<ul></ul><p>Focused production checks only. No mobile, desktop or full Team Skills suite.</p>
+<h2 id="cases">All cases</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Check</th><th>Verdict</th><th>What was seen</th></tr></thead><tbody><tr><td>TS-027</td><td>Auto-assign survives navigation during review</td><td>FAIL</td><td>QA Team Workspace (ws_f2BZsB3Tnq), production, December 30, 2026, 05:13:34 PM PST. The skill published, but navigating to My contributions during review stopped Auto-assign. The stay-on-page comparison became a default. https://linear.app/plaud/issue/TEA-3916</td></tr><tr><td>TS-031</td><td>Success confirmation after turning Auto-assign off</td><td>FAIL</td><td>QA Team Workspace (ws_f2BZsB3Tnq), production, December 30, 2026, 05:14:16 PM PST. Auto-assign turned off successfully, but the expected success message did not appear. Reproduced after a successful request and five-second observation. https://linear.app/plaud/issue/TEA-4511</td></tr></tbody></table></div>
+<h2 id="env">Environment notes</h2>
+<p>The production doctor verified exact accounts/workspace, Skills UI and Skill access ON before mutations. Browser contexts block dev/staging hosts and send no staging header. Existing qa-workspace-default-recap was preserved. Only fresh run-owned qa-date-time-prod names are changed.</p>
+<h2 id="accounts">Test accounts</h2>
+<p class="mut">Existing Release-Status Agent production accounts. No accounts created. Passwords, tokens and browser state are excluded.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Handle</th><th>Version</th><th>Env / region</th><th>Account ID</th><th>User ID</th><th>Member ID</th><th>Workspace ID</th><th>Created or existing</th></tr></thead><tbody><tr><td>admin</td><td>qaplaud+1@gmail.com</td><td>4.0</td><td>Production / US</td><td>Not recorded</td><td>c4a76f5eb7f143bcaf92105f334e9883</td><td>mem_g8nrnEshYQ</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr><tr><td>member</td><td>qaplaud+5@gmail.com</td><td>4.0</td><td>Production / US</td><td>Not recorded</td><td>d9a9f35854624b56bcb87d4eb1af134c</td><td>mem_gPTWkULYze</td><td>ws_f2BZsB3Tnq</td><td>Existing</td></tr></tbody></table></div>
+<h2 id="cleanup">Cleanup</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>What was done</th><th>Checked by</th></tr></thead><tbody><tr><td>Run-created skills and installed copies</td><td>Pending after report delivery</td><td>Exact run ledger; both actors’ four lists and original default</td></tr></tbody></table></div>
+<p>The report is delivered before cleanup. No Delete all or unrelated workspace changes.</p>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="https://linear.app/plaud/issue/TEA-3916">TEA-3916</a>: current description and all comments, Backlog; navigation failure and comparison scope.</li><li><a href="https://linear.app/plaud/issue/TEA-4511">TEA-4511</a>: missing success message, Planning.</li><li>TS-031 original Notion expected result and current Figma downgrade-success frame.</li><li>Release-Status Agent’s authorized production accounts/workspace; historical December 29 production comparison.</li></ul>
+<p class="mut">Dev Workspace F results and historical reports are preserved. No issue status changes or duplicate tickets.</p>
+</main>
+<script>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]||""));});</script>
+</body>
+</html>
